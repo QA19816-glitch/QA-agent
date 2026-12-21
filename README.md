@@ -6,7 +6,6 @@
 | --- | --- |
 | [Codex 技能](./codex-skills/) | [15 项 QA 精简包](./codex-skills/qa-v5.1.txt)和 [46 项完整清单](./codex-skills/MANIFEST.md) |
 | [Claude Code 技能](./claude-skills/) | Claude Code 安装说明与测试工具 |
-| [历史设计文档](./docs/archive/) | 历史方案，仅供追溯 |
 
 ## 安装
 
