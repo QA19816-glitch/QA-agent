@@ -4,7 +4,9 @@
 
 - `web`: steps can be completed through a browser and results are observable in UI or browser telemetry.
 - `api`: steps define or can safely derive an HTTP request and observable response/business effect.
-- `manual`: native device, hardware, visual judgment, external approval, or another executor is required.
+- `manual`: native device, hardware, visual judgment, external approval, or a human decision is required.
+
+- Use a specialist executor for supported external results. Only classify a run as auto when it has an approved environment, a reproducible runner and a safe scope. Check the [import rules](specialists.md).
 
 When classification is uncertain, use `manual` and mark the case `Blocked` with the missing information.
 

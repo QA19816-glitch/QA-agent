@@ -2,7 +2,6 @@
 name: qa-quality-metrics
 description: "汇总执行和缺陷数据，定义质量指标、质量看板、趋势和管理层报告。Track QA metrics and quality trends."
 license: MIT
-allowed-tools: Read Grep Glob
 metadata:
   slug: "qa-quality-metrics"
   display-name: "Quality Metrics"
@@ -19,6 +18,11 @@ metadata:
 
 
 # 质量度量体系
+
+## QA v6
+
+使用相邻 qa-test-execution 的批次目录，按时间运行 `python scripts/dashboard.py "$FIRST" "$NEXT" --defects defects.json > quality.md`。缺陷参数可省略，输入为含 id、severity、module、status 的脱敏 JSON 数组。分别呈现各次构建的失败、未执行、跳过、环境阻塞和关联缺陷，比较前先核对范围。同一版本重跑的波动使用 qa-automation-engineering 的 retries.py 核实。
+
 
 ## 核心原则
 

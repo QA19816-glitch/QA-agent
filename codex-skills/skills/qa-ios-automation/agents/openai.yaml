@@ -1,0 +1,4 @@
+interface:
+  display_name: "iOS 原生自动化"
+  short_description: "在 Xcode 和 iOS Simulator 中运行 XCUITest，验证启动、导航和前后台恢复"
+  default_prompt: "使用 $qa-ios-automation 为指定版本完成iOS 原生自动化，报告证据、未覆盖范围及阻塞项。"

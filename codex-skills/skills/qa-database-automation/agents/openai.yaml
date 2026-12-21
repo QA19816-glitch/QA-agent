@@ -1,0 +1,4 @@
+interface:
+  display_name: "数据库自动对账"
+  short_description: "对比迁移、同步、ETL 或订单处理前后的只读数据库快照，核对行数、金额、状态和缺失键"
+  default_prompt: "使用 $qa-database-automation 为指定版本完成数据库自动对账，报告证据、未覆盖范围及阻塞项。"

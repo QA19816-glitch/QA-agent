@@ -18,12 +18,12 @@ if [[ $# -eq 0 ]]; then
     [[ -d "$skill_dir" ]] || continue
     skills+=("$(basename "$skill_dir")")
   done
-elif [[ $# -eq 1 && "$1" == "--qa-v5.1" ]]; then
+elif [[ $# -eq 1 && ( "$1" == "--qa-v5.1" || "$1" == "--qa-v6" ) ]]; then
   while IFS= read -r name; do
     [[ -n "$name" ]] && skills+=("$name")
-  done < "${BUNDLE_DIR}/qa-v5.1.txt"
+  done < "${BUNDLE_DIR}/${1#--}.txt"
 else
-  echo "Usage: bash codex-skills/scripts/install.sh [--qa-v5.1]" >&2
+  echo "Usage: bash codex-skills/scripts/install.sh [--qa-v5.1|--qa-v6]" >&2
   exit 2
 fi
 

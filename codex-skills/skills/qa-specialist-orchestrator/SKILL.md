@@ -5,6 +5,15 @@ description: Route broad QA requests to the right testing specialties and produc
 
 # QA Specialist Orchestrator
 
+## QA v6
+
+- Unit and branch checks use `qa-unit-testing`. Transaction and dependency checks use `qa-integration-testing`. CI and result gates use `qa-ci-cd-testing`.
+- Use `qa-test-data-factory` for synthetic data, `qa-database-automation` for snapshot reconciliation and `qa-message-queue-testing` for delivery vs business effects.
+- Use `qa-contract-testing` for provider version changes and `qa-realtime-protocol-testing` for WebSocket, SSE and gRPC streams.
+- Route image regression to `qa-visual-regression` and XCUITest runs to `qa-ios-automation`. Keep real-device checks separate.
+- Import sanitized evidence through `qa-test-execution`. Verify completeness before any release recommendation.
+
+
 Use this skill when the task is broad, ambiguous, or spans multiple QA disciplines. Select the smallest set of relevant skills, then execute or delegate the work through those specialties.
 
 ## Default Routing

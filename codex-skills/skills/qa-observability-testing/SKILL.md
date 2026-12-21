@@ -5,6 +5,11 @@ description: Test observability quality including logs, metrics, traces, dashboa
 
 # QA Observability Testing
 
+## QA v6
+
+从同一时间窗口采集脱敏的用例、日志、追踪片段、指标和预期告警，按 examples/trace.json 转换。执行 `python scripts/correlate.py examples/trace.json`。对缺失证据核查采样率与导出延迟。通过只表示指定请求、服务和指标可关联。指标数值、告警阈值与恢复时长仍需对照业务目标。
+
+
 Use this skill when the test target includes 可观测, monitoring, logging, tracing, alerting, auditability, or incident readiness.
 
 ## Coverage Model

@@ -81,7 +81,19 @@
             "enum": [
               "web",
               "api",
-              "manual"
+              "manual",
+              "unit",
+              "integration",
+              "contract",
+              "mq",
+              "database",
+              "performance",
+              "mobile",
+              "realtime",
+              "visual",
+              "ai",
+              "accessibility",
+              "observability"
             ]
           },
           "safety": {
@@ -119,7 +131,19 @@
                 "executor": {
                   "enum": [
                     "web",
-                    "api"
+                    "api",
+                    "unit",
+                    "integration",
+                    "contract",
+                    "mq",
+                    "database",
+                    "performance",
+                    "mobile",
+                    "realtime",
+                    "visual",
+                    "ai",
+                    "accessibility",
+                    "observability"
                   ]
                 }
               }

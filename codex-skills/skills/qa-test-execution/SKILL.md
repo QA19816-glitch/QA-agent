@@ -1,9 +1,14 @@
 ---
 name: qa-test-execution
-description: "实际运行冒烟测试、回归测试或已有用例，生成并执行用例，记录运行结果、复核失败、按需提 BUG 并交付执行报告。Execute or resume QA runs and collect evidence. 仅编写用例、列出回归范围或讨论能否上线时无需启动执行。 支持可见浏览器中的 Web UI、表单、导航、响应式布局和探索测试。"
+description: "实际运行冒烟测试、回归测试或已有用例，生成并执行用例，记录运行结果、复核失败、按需提 BUG 并交付执行报告。Execute or resume QA runs and import specialist JUnit/JSON evidence. 仅编写用例、列出回归范围或讨论能否上线时无需启动执行。 支持可见浏览器中的 Web UI、表单、导航、响应式布局和探索测试。"
 ---
 
 # QA Test Design And Execution
+
+## QA v6
+
+按 [专项执行与结果回传](references/specialists.md) 选择 15 类执行器，筛选自动队列、导入外部 JUnit 或 JSON 结果，按构建汇总。初始化只创建计划，不能据此报告已执行。
+
 
 For Web UI validation, use the [browser checklist](references/web-checklist.md) with the [execution rules](references/web-execution.md). Redact identifying account data and private evidence before sharing.
 
@@ -46,11 +51,11 @@ Preserve valid stable IDs. Invoke `qa-test-case-design` only to repair conflicts
 
 Before initialization, classify any unassessed case as blocked and include the missing prerequisite. Never assign auto to manual cases. Assign each case one `safety` value:
 
-- `auto`: safe Web/API operation in an approved test environment.
+- `auto`: safe Web/API or scoped specialist operation in an approved test environment.
 - `approval_required`: destructive, production, payment/funds, permission-changing, or irreversible external effect.
 - `blocked`: ambiguous expectation, missing environment/account/data, or unsupported executor.
 
-Only run explicitly in-scope cases. For a smoke-only request, map the designated smoke IDs to `tags: ["smoke"]` in the working JSON and initialize with `--scope smoke`. Both smoke and 冒烟 are recognized as exact tags. If the smoke set is unknown, clarify the scope before running. Priority alone does not define membership. For other subsets prepare a separate source containing only selected cases. Automatically execute in-scope `auto` cases. Pause only affected `approval_required` cases. Record `blocked` cases as `Blocked`; never infer their expected results.
+Only run explicitly in-scope cases. For a smoke-only request, map the designated smoke IDs to `tags: ["smoke"]` in the working JSON and initialize with `--scope smoke`. Both smoke and 冒烟 are recognized as exact tags. If the smoke set is unknown, clarify the scope before running. Priority alone does not define membership. For other subsets prepare a separate source containing only selected cases. Check the specialist prerequisites in [v6](references/specialists.md). Automatically execute in-scope `auto` cases. Pause only affected `approval_required` cases. Record `blocked` cases as `Blocked`; never infer their expected results.
 
 ## Start Or Resume
 

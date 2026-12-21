@@ -1,0 +1,4 @@
+interface:
+  display_name: "测试数据工厂"
+  short_description: "构造可重复、隔离的合成订单数据、固定种子样本和临时数据库，管理测试批次清理"
+  default_prompt: "使用 $qa-test-data-factory 为指定版本完成测试数据工厂，报告证据、未覆盖范围及阻塞项。"

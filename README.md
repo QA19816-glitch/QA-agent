@@ -4,7 +4,7 @@
 
 | 目录 | 内容 |
 | --- | --- |
-| [Codex 技能](./codex-skills/) | [15 项 QA 精简包](./codex-skills/qa-v5.1.txt)和 [46 项完整清单](./codex-skills/MANIFEST.md) |
+| [Codex 技能](./codex-skills/) | [15 项 QA 精简包](./codex-skills/qa-v5.1.txt)、[35 项技术测试包](./codex-skills/V6.md) 和 [56 项完整清单](./codex-skills/MANIFEST.md) |
 | [Claude Code 技能](./claude-skills/) | Claude Code 安装说明与测试工具 |
 
 ## 安装
@@ -12,7 +12,10 @@
 从仓库根目录运行。安装会替换目标下的同名目录，请先备份自定义内容。Codex 精简包包含共享规则，建议一起安装。
 
 ```bash
-# Codex QA v5.1 精简包
+# Codex QA v6 技术测试包
+bash codex-skills/scripts/install.sh --qa-v6
+
+# 仅需 15 项时改用 v5.1 精简包
 bash codex-skills/scripts/install.sh --qa-v5.1
 
 # 如需全部 Codex 技能，改用以下命令

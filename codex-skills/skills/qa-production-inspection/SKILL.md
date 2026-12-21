@@ -40,3 +40,7 @@ Verdict: Pass / Watch / Rollback Recommended
 
 | Check | Result | Evidence |
 ```
+
+## QA v6
+
+只用经授权导出的脱敏指标，按 examples/windows.json 填入相同场景、等长窗口的基线和灰度数据。运行 `python scripts/compare_window.py examples/windows.json`，对比错误率绝对值、错误率增量和 p95 增量。小流量或采样偏差须标为证据不足。超阈值交给发布负责人判断，不自动回滚。

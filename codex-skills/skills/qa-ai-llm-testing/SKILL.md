@@ -5,6 +5,11 @@ description: Test AI, LLM, chatbot, RAG, agent, prompt, evaluation, safety, hall
 
 # QA AI LLM Testing
 
+## QA v6
+
+使用固定问题集、检索依据和盲审标签。每题采样多次，将匿名结果按 examples/eval.json 保存。运行 `python scripts/evaluate.py examples/eval.json --min-pass 0.5`。对比版本时加 `--baseline prior.json`，保证样本编号和评分规则一致。逐样本核对关键短语、检索召回和依据支持，输出 unsupported_rate、p95 毫秒数和同币种总成本。unsupported_rate 仅统计经核验缺少依据的比例，不能用字符串匹配推断幻觉。保留审核争议样本。
+
+
 Use this skill for AI-powered features where outputs are probabilistic, model-dependent, or tool-using.
 
 ## Coverage Model

@@ -1,0 +1,4 @@
+interface:
+  display_name: "实时与流式协议测试"
+  short_description: "测试 WebSocket、SSE 和 gRPC 流的连接、重连游标、消息有序性、重复处理与终止状态"
+  default_prompt: "使用 $qa-realtime-protocol-testing 为指定版本完成实时与流式协议测试，报告证据、未覆盖范围及阻塞项。"

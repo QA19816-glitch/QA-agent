@@ -1,0 +1,1 @@
+[{"provider_version":"v1","id":"order-state","operation":"GET /orders/{id}","status":200,"body":{"state":"paid","cents":120}},{"provider_version":"v2","id":"order-state","operation":"GET /orders/{id}","status":200,"body":{"state":"refunded","cents":120,"memo":"demo"}}]

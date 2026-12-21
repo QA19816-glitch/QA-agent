@@ -5,6 +5,11 @@ description: Test compatibility, accessibility, localization, internationalizati
 
 # QA Compatibility Accessibility I18n
 
+## QA v6
+
+在相邻 qa-visual-regression 的 templates/web 副本运行 `npx playwright test --grep accessibility --workers=1`。按 impact 记录问题数量。使用 `python scripts/matrix.py zh-CN en-US ar > projects.json` 生成三引擎、多语言与窄宽视口组合，将配置中的 projects 数组替换成 require('./projects.json')，应用也必须切换到对应语言。人工补充 Tab 焦点、弹窗返回、键盘操作、读屏名称、放大、RTL 与日期货币。自动检查通过仅表示已扫描规则未命中。
+
+
 Use this skill for quality dimensions that vary by environment, ability, language, and locale.
 
 ## Compatibility

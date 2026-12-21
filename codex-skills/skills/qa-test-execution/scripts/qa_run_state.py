@@ -11,6 +11,7 @@ import os
 import re
 import sys
 from collections import Counter
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -19,7 +20,8 @@ from typing import Any
 TERMINAL = {"Pass", "Fail", "Blocked", "Skipped"}
 STATUSES = TERMINAL | {"Running"}
 PRIORITIES = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
-EXECUTORS = {"web", "api", "manual"}
+SPECIALISTS = {"unit", "integration", "contract", "mq", "database", "performance", "mobile", "realtime", "visual", "ai", "accessibility", "observability"}
+EXECUTORS = {"web", "api", "manual"} | SPECIALISTS
 INPUT_KINDS = {"requirements", "cases", "mixed"}
 SAFETY_LEVELS = {"auto", "approval_required", "blocked"}
 SENSITIVE = re.compile(
@@ -77,7 +79,7 @@ def validate_cases(data: Any) -> list[dict[str, Any]]:
         if case["priority"] not in PRIORITIES:
             raise ValueError(f"{case_id}: priority must be P0-P3")
         if case["executor"] not in EXECUTORS:
-            raise ValueError(f"{case_id}: executor must be web, api, or manual")
+            raise ValueError(f"{case_id}: unknown executor")
         safety = case.get("safety")
         if not isinstance(safety, str):
             raise ValueError(f"{case_id}: classify safety before execution")
@@ -264,7 +266,9 @@ def cmd_pending(args: argparse.Namespace) -> int:
     latest = latest_events(load_events(run_dir))
     pending = [case for case in cases if args.rerun or latest.get(case["case_id"], {}).get("status") not in TERMINAL]
     if args.only_auto:
-        pending = [case for case in pending if case.get("safety") == "auto" and case["executor"] in {"web", "api"}]
+        pending = [case for case in pending if case.get("safety") == "auto" and case["executor"] != "manual"]
+    if args.executor:
+        pending = [c for c in pending if c["executor"] == args.executor]
     pending.sort(key=lambda case: (PRIORITIES[case["priority"]], case["case_id"]))
     print(json.dumps({"cases": pending}, ensure_ascii=False, indent=2))
     return 0
@@ -283,7 +287,21 @@ def reject_sensitive(value: Any, path: str = "event") -> None:
         raise ValueError(f"sensitive text is not allowed: {path}")
 
 
+@contextmanager
+def result_lock(run_dir):
+    """Serialize writers on local POSIX filesystems."""
+    import fcntl
+    with (run_dir / ".results.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
 def cmd_record(args: argparse.Namespace) -> int:
+    with result_lock(args.run_dir):
+        return write_event(args)
+
+
+def write_event(args: argparse.Namespace) -> int:
     run_dir = args.run_dir.resolve()
     case_ids = {case["case_id"]:case for case in source_cases(run_dir)}
     if args.case_id not in case_ids:
@@ -355,6 +373,11 @@ def build_summary(run_dir: Path) -> dict[str, Any]:
         "pending": pending,
         "pass_rate": rate,
     }
+    summary["by_executor"] = {}
+    for case in cases:
+        bucket = summary["by_executor"].setdefault(case["executor"], {})
+        status = latest.get(case["case_id"], {}).get("status", "pending")
+        bucket[status] = bucket.get(status, 0) + 1
     return summary
 
 
@@ -388,6 +411,7 @@ def parser() -> argparse.ArgumentParser:
     pending.add_argument("run_dir", type=Path)
     pending.add_argument("--rerun", action="store_true")
     pending.add_argument("--only-auto", action="store_true", help="return only safety=auto cases")
+    pending.add_argument("--executor", choices=sorted(EXECUTORS))
     pending.set_defaults(func=cmd_pending)
 
     record = sub.add_parser("record", help="append a case state event")

@@ -5,6 +5,11 @@ description: Design, review, implement, and improve automated tests for UI, API,
 
 # QA Automation Engineering
 
+## QA v6
+
+将同构建、同环境、同用例源的独立批次按时间传给 `python scripts/retries.py "$FIRST" "$RETRY"`。保留首轮和最终结果。只有同一用例出现 Pass 与 Fail 才列为疑似不稳定，先排查环境、数据和产品间歇故障。隔离项必须有负责人、到期日和恢复条件。PR 与夜间执行模板在相邻 qa-ci-cd-testing/templates 目录。
+
+
 Use this skill for automated test architecture and reliability.
 
 ## Automation Strategy

@@ -1,8 +1,8 @@
 {
   "name": "codex-qa-skills",
-  "generatedAt": "2026-12-21T04:19:08Z",
+  "generatedAt": "2026-12-21T06:23:58Z",
   "source": "codex-skills/skills",
-  "count": 46,
+  "count": 56,
   "skills": [
     {
       "name": "agent-browser",
@@ -65,6 +65,10 @@
       "description": "Design, review, implement, and improve automated tests for UI, API, integration, regression, smoke, CI quality gates, test data, fixtures, mocking, page objects, reliability, flaky test diagnosis, coverage strategy, and maintainable QA automation."
     },
     {
+      "name": "qa-ci-cd-testing",
+      "description": "为 PR、夜间回归和发布构建配置 GitHub Actions、JUnit 归档与 QA 质量门禁。Use for CI/CD testing and release checks."
+    },
+    {
       "name": "qa-cloud-infra-testing",
       "description": "Test cloud infrastructure, deployment, configuration, feature flags, environment parity, IAM, secrets, networking, CDN, object storage, observability, rollout/rollback, blue-green/canary deploys, and operational readiness."
     },
@@ -73,12 +77,32 @@
       "description": "Test compatibility, accessibility, localization, internationalization, responsive behavior, browser/device matrix, assistive technology basics, keyboard navigation, color contrast, language expansion, timezone, currency, number/date formats, and RTL or multilingual UI risks."
     },
     {
+      "name": "qa-contract-testing",
+      "description": "核对消费者约定、提供方实际响应、消息字段及跨版本兼容性。Use for consumer contract testing and JSON Schema verification."
+    },
+    {
       "name": "qa-data-backend-testing",
       "description": "Design and execute backend data QA for databases, migrations, ETL, scheduled jobs, queues, caches, reconciliation, reports, exports, imports, audit logs, permissions, and consistency across services."
     },
     {
+      "name": "qa-database-automation",
+      "description": "对比迁移、同步、ETL 或订单处理前后的只读数据库快照，核对行数、金额、状态和缺失键。Use for SQL reconciliation."
+    },
+    {
       "name": "qa-desktop-client-testing",
       "description": "Test desktop client apps on macOS, Windows, or Linux including install/update/uninstall, permissions, file handling, tray/menu behavior, shortcuts, offline mode, crash logs, auto-update, signing/notarization, native integrations, and cross-OS compatibility."
+    },
+    {
+      "name": "qa-integration-testing",
+      "description": "验证组件、服务与真实存储的交互、事务提交、回滚、幂等及多层集成。Use for integration tests with real dependencies."
+    },
+    {
+      "name": "qa-ios-automation",
+      "description": "在 Xcode 和 iOS Simulator 中运行 XCUITest，验证启动、导航和前后台恢复。Use for iOS simulator UI automation."
+    },
+    {
+      "name": "qa-message-queue-testing",
+      "description": "验证 Kafka、RabbitMQ 等消息系统的重复投递、分区顺序、幂等消费、死信与最终一致性。Use for MQ checks."
     },
     {
       "name": "qa-mobile-testing",
@@ -103,6 +127,10 @@
     {
       "name": "qa-quality-metrics",
       "description": "汇总执行和缺陷数据，定义质量指标、质量看板、趋势和管理层报告。Track QA metrics and quality trends."
+    },
+    {
+      "name": "qa-realtime-protocol-testing",
+      "description": "测试 WebSocket、SSE 和 gRPC 流的连接、重连游标、消息有序性、重复处理与终止状态。Use for streaming protocol checks."
     },
     {
       "name": "qa-reliability-resilience-testing",
@@ -134,6 +162,10 @@
       "directory": "qa-test-case-xlsx-senshanshan"
     },
     {
+      "name": "qa-test-data-factory",
+      "description": "构造可重复、隔离的合成订单数据、固定种子样本和临时数据库，管理测试批次清理。Use for test fixture generation."
+    },
+    {
       "name": "qa-test-environment-platform",
       "description": "Manage and verify QA test environments, platform readiness, environment parity, accounts, test data, configuration, feature flags, service dependencies, deploy status, access, reset/cleanup, and environment health for testing."
     },
@@ -143,7 +175,15 @@
     },
     {
       "name": "qa-test-execution",
-      "description": "实际运行冒烟测试、回归测试或已有用例，生成并执行用例，记录运行结果、复核失败、按需提 BUG 并交付执行报告。Execute or resume QA runs and collect evidence. 仅编写用例、列出回归范围或讨论能否上线时无需启动执行。 支持可见浏览器中的 Web UI、表单、导航、响应式布局和探索测试。"
+      "description": "实际运行冒烟测试、回归测试或已有用例，生成并执行用例，记录运行结果、复核失败、按需提 BUG 并交付执行报告。Execute or resume QA runs and import specialist JUnit/JSON evidence. 仅编写用例、列出回归范围或讨论能否上线时无需启动执行。 支持可见浏览器中的 Web UI、表单、导航、响应式布局和探索测试。"
+    },
+    {
+      "name": "qa-unit-testing",
+      "description": "为函数和组件编写单元测试、Mock 依赖，检查断言、变更行和分支覆盖率。Use for pytest, unit tests and branch coverage."
+    },
+    {
+      "name": "qa-visual-regression",
+      "description": "对关键页面建立 Playwright 截图基线，比较像素差异，验证跨浏览器布局和键盘交互。Use for visual regression and screenshot diffs."
     },
     {
       "name": "qa-zentao-defect-workflow",
@@ -196,5 +236,6 @@
     "qa-release-regression": "regression-testing",
     "qa-web-ui-testing": "qa-test-execution",
     "playwright": "playwright-cli"
-  }
+  },
+  "version": "6.0.0"
 }

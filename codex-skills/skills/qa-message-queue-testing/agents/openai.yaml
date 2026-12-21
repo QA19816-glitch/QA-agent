@@ -1,0 +1,4 @@
+interface:
+  display_name: "消息队列与消费一致性"
+  short_description: "验证 Kafka、RabbitMQ 等消息系统的重复投递、分区顺序、幂等消费、死信与最终一致性"
+  default_prompt: "使用 $qa-message-queue-testing 为指定版本完成消息队列与消费一致性，报告证据、未覆盖范围及阻塞项。"

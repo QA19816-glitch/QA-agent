@@ -5,6 +5,11 @@ description: Use when the user asks for Apache JMeter, JMeter, JMX, JTL, .jmx pl
 
 # JMeter Performance Testing
 
+## QA v6
+
+在隔离目录用只返回 ready 的本机 /health 服务试跑 `jmeter -n -t examples/local-smoke.jmx -Jport=8765 -l smoke.jtl`。模板只发一次本地 GET，先确认服务属于本次任务。运行 `python scripts/jtl_gate.py smoke.jtl --max-p95 500 --max-error 0.01`。正式对比用同样的并发、窗口、数据与采样器，添加 `--baseline previous.jtl --max-increase-ms 50`。CSV 需包含 elapsed、success、label。百分位按最近秩计算。阈值是示例，按业务约定替换。单次冒烟不能推断容量。
+
+
 Use this skill for Apache JMeter planning, JMX review, command-line execution, result analysis, and QA release reporting.
 
 ## Safety

@@ -1,0 +1,4 @@
+interface:
+  display_name: "服务集成测试"
+  short_description: "验证组件、服务与真实存储的交互、事务提交、回滚、幂等及多层集成"
+  default_prompt: "使用 $qa-integration-testing 为指定版本完成服务集成测试，报告证据、未覆盖范围及阻塞项。"

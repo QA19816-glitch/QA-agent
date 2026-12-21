@@ -1,0 +1,4 @@
+interface:
+  display_name: "单元测试与覆盖率"
+  short_description: "为函数和组件编写单元测试、Mock 依赖，检查断言、变更行和分支覆盖率"
+  default_prompt: "使用 $qa-unit-testing 为指定版本完成单元测试与覆盖率，报告证据、未覆盖范围及阻塞项。"

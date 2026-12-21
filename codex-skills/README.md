@@ -13,6 +13,16 @@ Share this folder or repository link with another Codex user so they can install
 
 See [MANIFEST.md](MANIFEST.md) for the full list.
 
+## QA v6.0
+
+从仓库根目录安装 [35 项技术测试包](qa-v6.txt)。全量包含 56 个目录。旧版 15 项安装选项继续保留。精简名单决定安装哪些目录，目录内容随仓库更新。升级前备份同名目录和私人配置。
+
+```bash
+bash codex-skills/scripts/install.sh --qa-v6
+```
+
+参见 [新增专项、依赖和验收步骤](V6.md)。安装脚本只复制技能文件，不启用工作流或自动连接业务环境。
+
 ## QA v5.1
 
 To install only the [15 QA entries](qa-v5.1.txt), including the shared `core` directory, run the following command from the repository root. Back up matching folders first. This option leaves every other installed skill untouched. If you already have a separate `agent-browser` entry, keep only one active copy.

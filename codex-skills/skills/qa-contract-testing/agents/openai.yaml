@@ -1,0 +1,4 @@
+interface:
+  display_name: "服务契约兼容验证"
+  short_description: "核对消费者约定、提供方实际响应、消息字段及跨版本兼容性"
+  default_prompt: "使用 $qa-contract-testing 为指定版本完成服务契约兼容验证，报告证据、未覆盖范围及阻塞项。"

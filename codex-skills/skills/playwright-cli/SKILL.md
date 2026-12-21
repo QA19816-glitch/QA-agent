@@ -6,6 +6,11 @@ allowed-tools: Bash(playwright-cli:*) Bash(npx playwright:*) Bash(npx --no-insta
 
 # Browser Automation with playwright-cli
 
+## QA v6
+
+对于像素对比、多浏览器工程或 axe 检查，优先使用 v6 的 qa-visual-regression/templates/web 和 qa-compatibility-accessibility-i18n/scripts/matrix.py。缺少这些目录时，可使用现有 CLI 做截图和人工检查，记录自动对比未执行。
+
+
 For the optional [npx wrapper](references/wrapper.md), use `$CODEX_HOME/skills/playwright-cli/scripts/playwright_cli.sh`. See [CLI examples](references/cli.md) and [workflows](references/workflows.md) for session and troubleshooting notes.
 
 Use the configured CLI for repeatable tests. A manual QA run stays in the visible in-app browser under `qa-test-execution`. Exploratory sessions use `agent-browser`.

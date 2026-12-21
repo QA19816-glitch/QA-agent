@@ -1,0 +1,5 @@
+{
+  "baseline": {"scenario":"order-list","seconds":600,"requests":1000,"errors":1,"p95_ms":155},
+  "candidate": {"scenario":"order-list","seconds":600,"requests":1200,"errors":2,"p95_ms":165},
+  "limits": {"max_error_rate":0.01,"max_error_increase":0.003,"max_p95_increase_ms":40}
+}

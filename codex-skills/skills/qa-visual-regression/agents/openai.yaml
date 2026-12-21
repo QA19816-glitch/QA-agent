@@ -1,0 +1,4 @@
+interface:
+  display_name: "视觉回归与截图差异"
+  short_description: "对关键页面建立 Playwright 截图基线，比较像素差异，验证跨浏览器布局和键盘交互"
+  default_prompt: "使用 $qa-visual-regression 为指定版本完成视觉回归与截图差异，报告证据、未覆盖范围及阻塞项。"

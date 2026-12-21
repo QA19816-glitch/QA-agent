@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 from qa_run_state import source_cases, validate_history
 import json
 import re
@@ -126,6 +127,7 @@ def validate(run_dir: Path, allow_incomplete: bool) -> list[str]:
     if incomplete and not allow_incomplete:
         errors.append(f"仍有未完成用例：{', '.join(incomplete)}")
 
+    hashes = {}
     for event in latest.values():
         if event.get("status") == "Fail" and not event.get("evidence"):
             errors.append(f"{event.get('case_id')} Fail 缺少 evidence")
@@ -134,6 +136,12 @@ def validate(run_dir: Path, allow_incomplete: bool) -> list[str]:
             resolved = evidence_path if evidence_path.is_absolute() else run_dir / evidence_path
             if not resolved.is_file():
                 errors.append(f"{event.get('case_id')} 证据文件不存在：{evidence}")
+
+            elif event.get("artifact_sha256"):
+                if resolved not in hashes:
+                    hashes[resolved] = hashlib.sha256(resolved.read_bytes()).hexdigest()
+                if hashes[resolved] != event["artifact_sha256"]:
+                    errors.append(f"{event.get('case_id')} 证据内容已变化")
 
     evidence_root = run_dir / "evidence"
     if evidence_root.is_dir():

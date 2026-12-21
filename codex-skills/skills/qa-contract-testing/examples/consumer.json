@@ -1,0 +1,1 @@
+[{"id":"order-state","operation":"GET /orders/{id}","status":200,"schema":{"type":"object","required":["state","cents"],"properties":{"state":{"enum":["paid","refunded"]},"cents":{"type":"integer","minimum":0}}}}]

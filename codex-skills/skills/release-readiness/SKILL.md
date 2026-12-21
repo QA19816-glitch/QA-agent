@@ -407,6 +407,11 @@ Run these immediately after the deploy completes, smallest check first. Expand t
 
 ```bash
 # Health endpoint returns healthy
+
+## QA v6
+
+如安装 qa-ci-cd-testing，先核对 gate.py 输出的构建、环境、范围、未通过关键用例和阻塞项。对重试通过保留首轮失败记录。上线结论还要结合未测风险、人工验收、回滚条件和责任人。
+
 curl -s https://your-app.com/health | jq .
 
 # Response time + status in one shot

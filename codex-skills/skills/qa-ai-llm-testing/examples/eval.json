@@ -1,0 +1,4 @@
+[
+ {"id":"refund","sample":1,"expected_docs":["rules"],"retrieved":["rules"],"required_terms":["7天"],"answer":"7天内受理","supported":true,"cost":0.002,"ms":250},
+ {"id":"refund","sample":2,"expected_docs":["rules"],"retrieved":["faq"],"required_terms":["7天"],"answer":"30天内受理","supported":false,"cost":0.003,"ms":310}
+]

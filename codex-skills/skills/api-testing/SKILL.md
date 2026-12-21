@@ -17,6 +17,11 @@ metadata:
 
 # API 测试（api-testing）
 
+## QA v6
+
+对有依赖的异步接口，先从上一步响应提取 job ID 并核对类型、资源归属与构建。只发起一次写请求。将受信任的服务根与已校验的 ID 组合成只读状态路径，运行 `python scripts/poll_job.py "$JOB_URL" --seconds 30 --interval 1`。样例状态为 queued、running、succeeded、failed、cancelled。不跟随重定向，不重复创建，超时或未知状态记阻塞。完成后再核对下游业务效果。跨版本交互交给 qa-contract-testing，异步消费核对交给 qa-message-queue-testing。
+
+
 需要手工检查或评审跨服务协议时，先看[接口覆盖清单与报告模板](references/protocol-checklist.md)。记录协议、预期响应和业务副作用，对证据脱敏。
 
 接口级测试——E2E 之外的另一条执行路径。
