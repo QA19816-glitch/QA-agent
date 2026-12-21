@@ -1,9 +1,11 @@
 ---
 name: qa-test-execution
-description: "实际运行冒烟测试、回归测试或已有用例，生成并执行用例，记录运行结果、复核失败、按需提 BUG 并交付执行报告。Execute or resume QA runs and collect evidence. 仅编写用例、列出回归范围或讨论能否上线时无需启动执行。"
+description: "实际运行冒烟测试、回归测试或已有用例，生成并执行用例，记录运行结果、复核失败、按需提 BUG 并交付执行报告。Execute or resume QA runs and collect evidence. 仅编写用例、列出回归范围或讨论能否上线时无需启动执行。 支持可见浏览器中的 Web UI、表单、导航、响应式布局和探索测试。"
 ---
 
 # QA Test Design And Execution
+
+For Web UI validation, use the [browser checklist](references/web-checklist.md) with the [execution rules](references/web-execution.md). Redact identifying account data and private evidence before sharing.
 
 Act as the unified QA entry point. Preserve `qa-test-case-design` as the independent design specialist and invoke it when cases must be generated or repaired; never duplicate its design rules in this skill.
 

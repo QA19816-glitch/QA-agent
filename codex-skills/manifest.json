@@ -1,8 +1,8 @@
 {
   "name": "codex-qa-skills",
-  "generatedAt": "2026-12-21T04:11:12Z",
+  "generatedAt": "2026-12-21T04:19:08Z",
   "source": "codex-skills/skills",
-  "count": 52,
+  "count": 46,
   "skills": [
     {
       "name": "agent-browser",
@@ -18,15 +18,11 @@
     },
     {
       "name": "api-testing",
-      "description": "根据 OpenAPI、Swagger 或已有接口用例生成可运行的接口测试脚本，按请求在授权环境执行 API 验证并收集证据。Generate and run API tests, check contracts and business effects."
+      "description": "根据 OpenAPI、Swagger 或已有接口用例生成可运行的接口测试脚本，按请求在授权环境执行 API 验证并收集证据。Generate and run API tests, check contracts and business effects. 也适用于 REST、GraphQL、RPC、Webhook 和 Postman/curl 手工检查。"
     },
     {
       "name": "core",
       "description": "供其他 QA 技能按需读取的共享方法、规则和脚本依赖，不作为独立任务入口。Shared QA resources only."
-    },
-    {
-      "name": "dashiai-ppt",
-      "description": "制作 PPT、演示文稿、幻灯片、汇报材料时使用。DashiAI PPT 基于预置视觉主题组合页面,生成可离线打开、可在浏览器编辑的 HTML 演示,支持导出 PPTX / PDF 文件。"
     },
     {
       "name": "feishu-cloud-docs",
@@ -45,12 +41,8 @@
       "description": "Use when tasks involve reading, creating, or reviewing PDF files where rendering and layout matter; prefer visual checks by rendering pages (Poppler) and use Python tools such as `reportlab`, `pdfplumber`, and `pypdf` for generation and extraction."
     },
     {
-      "name": "playwright",
-      "description": "Use when the task requires automating a real browser from the terminal (navigation, form filling, snapshots, screenshots, data extraction, UI-flow debugging) via `playwright-cli` or the bundled wrapper script."
-    },
-    {
       "name": "playwright-cli",
-      "description": "用于明确指定 Playwright、录制或生成可复用的 Web 自动化脚本、回放测试与分析 trace。Generate, run or debug Playwright tests and traces."
+      "description": "用于明确指定 Playwright、录制或生成可复用的 Web 自动化脚本、回放测试与分析 trace。Generate, run or debug Playwright tests and traces. 支持终端自动化和可选的 npx 包装脚本。"
     },
     {
       "name": "playwright-interactive",
@@ -67,10 +59,6 @@
     {
       "name": "qa-analytics-tracking-testing",
       "description": "Test analytics tracking, event instrumentation, exposure logs, funnels, attribution, A/B experiment events, BI reports, dashboards, dataLayer, SDK events, privacy consent, and event schema quality for web, mobile, and backend products."
-    },
-    {
-      "name": "qa-api-testing",
-      "description": "Plan, design, execute, and report API testing for REST, GraphQL, RPC, webhooks, integrations, authentication, authorization, contracts, schemas, idempotency, pagination, rate limits, retries, and error handling. Use when the user asks for interface testing, backend API checks, Postman/curl cases, API automation, or API defect analysis."
     },
     {
       "name": "qa-automation-engineering",
@@ -117,10 +105,6 @@
       "description": "汇总执行和缺陷数据，定义质量指标、质量看板、趋势和管理层报告。Track QA metrics and quality trends."
     },
     {
-      "name": "qa-release-regression",
-      "description": "Plan and execute release QA, smoke tests, regression suites, UAT support, production verification, rollback checks, go/no-go decisions, risk acceptance, release notes QA, and post-release monitoring."
-    },
-    {
       "name": "qa-reliability-resilience-testing",
       "description": "Plan reliability and resilience QA for timeouts, retries, circuit breakers, failover, disaster recovery, graceful degradation, chaos testing, fault injection, queues, rate limits, observability, backup/restore, and production-readiness drills."
     },
@@ -159,15 +143,7 @@
     },
     {
       "name": "qa-test-execution",
-      "description": "实际运行冒烟测试、回归测试或已有用例，生成并执行用例，记录运行结果、复核失败、按需提 BUG 并交付执行报告。Execute or resume QA runs and collect evidence. 仅编写用例、列出回归范围或讨论能否上线时无需启动执行。"
-    },
-    {
-      "name": "qa-test-strategy",
-      "description": "Create QA test strategies, test plans, coverage models, risk matrices, entry and exit criteria, environment plans, test data plans, and QA schedules for product releases, projects, features, migrations, integrations, and high-risk changes."
-    },
-    {
-      "name": "qa-web-ui-testing",
-      "description": "Validate web apps and websites with visible browser testing, exploratory testing, user-flow checks, forms, navigation, responsive layout, console/network evidence, screenshots, cross-browser checks, and UI regression risk analysis."
+      "description": "实际运行冒烟测试、回归测试或已有用例，生成并执行用例，记录运行结果、复核失败、按需提 BUG 并交付执行报告。Execute or resume QA runs and collect evidence. 仅编写用例、列出回归范围或讨论能否上线时无需启动执行。 支持可见浏览器中的 Web UI、表单、导航、响应式布局和探索测试。"
     },
     {
       "name": "qa-zentao-defect-workflow",
@@ -179,7 +155,7 @@
     },
     {
       "name": "regression-testing",
-      "description": "分析代码差异、需求变更或缺陷修复影响，列出必回归、建议回归和可选用例及依据。Select regression scope and rank cases after changes."
+      "description": "分析代码差异、需求变更或缺陷修复影响，列出必回归、建议回归和可选用例及依据。Select regression scope and rank cases after changes. 支持版本回归、UAT 计划与回滚检查。"
     },
     {
       "name": "release-readiness",
@@ -203,7 +179,7 @@
     },
     {
       "name": "test-strategy",
-      "description": "制定测试策略、风险分级、测试范围与深度、自动化计划及长期回归策略。Plan test scope, risk priorities and coverage."
+      "description": "制定测试策略、风险分级、测试范围与深度、自动化计划及长期回归策略。Plan test scope, risk priorities and coverage. 支持项目测试计划、准入和退出标准。"
     },
     {
       "name": "web-article-extractor",
@@ -213,5 +189,12 @@
       "name": "wechat-skill-auto-installer",
       "description": "Automatically identify skills, tool packages, GitHub skill repositories, and installable QA-agent bundles from WeChat public-account articles or article text, then check local Codex skill installation and install or update matching skills when the user asks to install, upgrade, or \"把技能装上\". Use when the user sends a mp.weixin.qq.com link and mentions skills, installation, upgrade, auto install, or wants the article's skills installed."
     }
-  ]
+  ],
+  "aliases": {
+    "qa-test-strategy": "test-strategy",
+    "qa-api-testing": "api-testing",
+    "qa-release-regression": "regression-testing",
+    "qa-web-ui-testing": "qa-test-execution",
+    "playwright": "playwright-cli"
+  }
 }

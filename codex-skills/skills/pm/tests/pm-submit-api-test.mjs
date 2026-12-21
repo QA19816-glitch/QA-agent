@@ -79,6 +79,9 @@ function run(extraArgs, { file = specPath, useKeychain = false, appendFile = tru
     const env = {
       ...process.env,
       PM_BASE_URL: baseUrl,
+      PM_API_WORKSPACE_ID: "8001",
+      PM_API_REQUIREMENT_PATH: JSON.stringify(["Demo", "Example", "Sample"]),
+      PM_API_REQUIREMENT_ID: "9002",
       PM_API_BASE_URL: baseUrl,
       PM_API_PERSISTENCE_DELAY_MS: "0",
     };
@@ -133,11 +136,18 @@ try {
     "setup must save the token under the configured Keychain service and account",
   );
 
+  const inlineDryRun = spec => run(["--dry-run", "--json-base64", Buffer.from(JSON.stringify(spec)).toString("base64")], { appendFile: false });
+  await assert.rejects(inlineDryRun({ ...inlineSpec, requirement_path: [] }), /requirement_path/);
+  assert.equal(requestLog.length, 0);
+  await assert.rejects(inlineDryRun({ ...inlineSpec, requirement_path: ["Demo", "Other", "Sample"] }), /Requirement lookup failed/);
+  assert.ok(requestLog.some(item => item.path.includes("requirement-scope")), "other projects must never inherit the configured ID");
+  assert.equal(requestLog.some(item => item.method === "POST"), false);
+  requestLog.length = 0;
   const dryRun = await run(["--dry-run"]);
   assert.equal(dryRun.ok, true);
   assert.equal(dryRun.transport, "api");
-  assert.equal(dryRun.requirement_id, "109");
-  assert.equal(dryRun.request.payload.requirement_id, 109);
+  assert.equal(dryRun.requirement_id, "9002");
+  assert.equal(dryRun.request.payload.requirement_id, 9002);
   assert.equal(dryRun.request.payload.found_environment, "test");
   const dryRunReproduction = JSON.parse(dryRun.request.payload.reproduction_steps);
   assert.deepEqual(dryRunReproduction.content, [
@@ -182,11 +192,11 @@ try {
     "GET /quality/bugs/9001",
     "GET /quality/bugs",
   ]));
-  assert.equal(requestLog.every(item => item.workspace === "2"), true);
+  assert.equal(requestLog.every(item => item.workspace === "8001"), true);
   assert.equal(requestLog.every(item => item.authorization === "Bearer test-keychain-token"), true);
   const createBody = JSON.parse(requestLog[1].body);
   assert.equal(createBody.title, "【Codex自动化】接口提交回归测试");
-  assert.equal(createBody.requirement_id, 109);
+  assert.equal(createBody.requirement_id, 9002);
   assert.equal(createBody.severity_key, "p3");
   assert.equal(createBody.priority_key, "low");
   assert.deepEqual(JSON.parse(createBody.reproduction_steps), dryRunReproduction);

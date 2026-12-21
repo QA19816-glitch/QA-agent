@@ -9,7 +9,7 @@ Use this skill for defect documentation and Zentao work. Trigger it for casual r
 
 ## Defaults
 
-- Default Zentao project: `基建S`.
+- Use `ZENTAO_URL`, `ZENTAO_PRODUCT_ID` and `ZENTAO_PROJECT_ID` from private configuration. Confirm missing scope before submission.
 - Use concise Chinese wording.
 - Write concise `[步骤]`、`[结果]`、`[期望]` only in the bug description body.
 - Do not include `[环境]` or metadata such as 禅道产品ID、所属项目、project/product IDs in the bug description body.
@@ -23,7 +23,7 @@ Use this skill for defect documentation and Zentao work. Trigger it for casual r
 Every bug should include:
 
 - 标题: short, user-impact oriented.
-- 所属项目: 基建S unless user says otherwise.
+- 所属项目: use the configured project unless user says otherwise.
 - `[步骤]`: numbered, deterministic, no irrelevant narration.
 - `[结果]`: what happened, including only useful error text/status.
 - `[期望]`: what should happen.

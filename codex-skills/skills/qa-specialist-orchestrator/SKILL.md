@@ -11,11 +11,11 @@ Use this skill when the task is broad, ambiguous, or spans multiple QA disciplin
 
 - Requirements to coverage: use `requirement-to-testpoints`, then `qa-test-case-design`.
 - Requirement tracking and release evidence matrix: use `qa-requirement-traceability`.
-- Risk-based scope and depth: `test-strategy`. Effort and staffing: `qa-test-estimation`. Use `qa-test-strategy` for a consolidated project plan with entry/exit criteria.
+- Use `test-strategy` for risk, scope, project plans and entry/exit criteria. Estimate effort and staffing with `qa-test-estimation`.
 - Manual cases, live prototypes and supplied templates: `qa-test-case-design`. Excel export or revision: `test-case-xlsx-generator`. Independent review: `test-case-review`.
-- API automation from OpenAPI or pytest cases: `api-testing`. Use `qa-api-testing` for broader protocol coverage, webhook planning and Postman/curl checks.
+- Use `api-testing` for OpenAPI and pytest automation, protocol coverage, webhooks and Postman/curl checks.
 - Mocks, stubs, service virtualization, sandbox callbacks: use `qa-mock-service-testing`.
-- Web validation: `qa-web-ui-testing` in the visible browser. For requested exploratory CLI sessions use `agent-browser`, and for reproducible scripts or traces use `playwright-cli`.
+- Web validation: `qa-test-execution` in the visible browser. For requested exploratory CLI sessions use `agent-browser`, and for reproducible scripts or traces use `playwright-cli`.
 - Public website SEO checks: use `qa-seo-testing`.
 - Android/iOS/mobile app testing: use `qa-mobile-testing`; for Android emulator execution, also use `android-emulator-qa` if installed.
 - Database, backend jobs, data reconciliation, migrations: use `qa-data-backend-testing`.
@@ -30,7 +30,7 @@ Use this skill when the task is broad, ambiguous, or spans multiple QA disciplin
 - Cloud infrastructure, deployment, config, IAM, rollback: use `qa-cloud-infra-testing`.
 - Test environment readiness, accounts, data, feature flags, platform support: use `qa-test-environment-platform`.
 - Orders, payments, refunds, subscriptions, reconciliation: use `qa-payment-order-testing`.
-- Select changed-case scope with `regression-testing`. Run smoke/regression via `qa-test-execution`. Use `qa-release-regression` for multi-team UAT planning and `release-readiness` for go/no-go.
+- Plan regression scope and multi-team UAT with `regression-testing`. Run smoke and regression cases with `qa-test-execution`. Evaluate go/no-go with `release-readiness`.
 - Quality trends: `qa-quality-metrics`. Escaped defects and incident follow-up: `quality-postmortem`.
 - Online巡检, canary, production verification, post-release monitoring: use `qa-production-inspection`.
 - Defect submission: use `pm` by default. For explicit Zentao/禅道 requests use `qa-zentao-defect-workflow`.

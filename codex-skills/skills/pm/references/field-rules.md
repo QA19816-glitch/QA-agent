@@ -23,7 +23,7 @@ Read this reference before creating or editing a PM BUG.
 
 ## Requirement Association
 
-Resolve the requirement from evidence instead of selector order or name similarity.
+Confirm the workspace and three-part requirement path from evidence. Pass the path in `requirement_path` or configure `PM_API_REQUIREMENT_PATH` privately. Only set `PM_API_REQUIREMENT_ID` alongside its matching path and workspace.
 
 Use these signals together:
 

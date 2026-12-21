@@ -36,12 +36,17 @@ const skillNames = new Set([
   ...installedSkillNames,
 ]);
 
+const directoryByName = new Map(manifestSkills.map(skill => [skill.name, skill.directory || skill.name]));
 const exactMatches = [];
+for (const [oldName, target] of Object.entries(manifest.aliases || {})) {
+  if (!directoryByName.has(target) || !/^[a-z0-9-]+$/.test(oldName)) continue;
+  if (new RegExp(`(^|[^a-zA-Z0-9_-])${oldName}([^a-zA-Z0-9_-]|$)`, "i").test(text)) exactMatches.push(target);
+}
 for (const skill of manifestSkills) {
   if (!skill?.name) continue;
   const escaped = skill.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const re = new RegExp(`(^|[^a-zA-Z0-9_-])${escaped}([^a-zA-Z0-9_-]|$)`, "i");
-  if (re.test(text)) exactMatches.push(skill.name);
+  if (re.test(text) && !exactMatches.includes(skill.name)) exactMatches.push(skill.name);
 }
 
 const lower = text.toLowerCase();
@@ -60,22 +65,23 @@ if (
 ) {
   [
     "qa-specialist-orchestrator",
-    "qa-web-ui-testing",
-    "qa-api-testing",
+    "qa-test-execution",
+    "api-testing",
     "qa-data-backend-testing",
     "qa-security-testing",
     "qa-compatibility-accessibility-i18n",
     "qa-zentao-defect-workflow",
     "feishu-cloud-docs",
-    "playwright",
+    "playwright-cli",
     "web-article-extractor",
   ].forEach((name) => inferred.add(name));
 }
 
 if (lower.includes("测试用例") || lower.includes("test case")) inferred.add("qa-test-case-design");
-if (lower.includes("测试策略") || lower.includes("test strategy")) inferred.add("qa-test-strategy");
+if (lower.includes("测试策略") || lower.includes("test strategy")) inferred.add("test-strategy");
 if (lower.includes("需求") && (lower.includes("测试点") || lower.includes("test point"))) inferred.add("requirement-to-testpoints");
-if (lower.includes("回归") || lower.includes("release")) inferred.add("qa-release-regression");
+if (lower.includes("回归") || /(^|[^a-z0-9_-])release([^a-z0-9_-]|$)/.test(lower)) inferred.add("regression-testing");
+if (/(^|[^a-z0-9_-])release([^a-z0-9_-]|$)/.test(lower) || lower.includes("上线评估")) inferred.add("release-readiness");
 if (lower.includes("移动端") || lower.includes("app测试") || lower.includes("android") || lower.includes("ios")) inferred.add("qa-mobile-testing");
 
 const all = [...new Set([...exactMatches, ...inferred])].filter((name) =>
@@ -85,7 +91,7 @@ const all = [...new Set([...exactMatches, ...inferred])].filter((name) =>
 const installed = [];
 const missing = [];
 for (const name of all) {
-  if (fs.existsSync(path.join(installedRoot, name))) installed.push(name);
+  if (fs.existsSync(path.join(installedRoot, directoryByName.get(name) || name))) installed.push(name);
   else missing.push(name);
 }
 

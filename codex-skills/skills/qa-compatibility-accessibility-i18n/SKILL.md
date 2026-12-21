@@ -39,4 +39,4 @@ Use this skill for quality dimensions that vary by environment, ability, languag
 1. ...
 ```
 
-For web UI verification, combine with `qa-web-ui-testing`; for mobile devices, combine with `qa-mobile-testing`.
+For web UI verification, combine with `qa-test-execution` and its Web UI checklist; for mobile devices, combine with `qa-mobile-testing`.

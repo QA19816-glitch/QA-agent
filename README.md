@@ -1,31 +1,28 @@
 # QA-agent 技能仓库
 
-一个以测试与 QA 技能为核心、同时提供通用工程能力的技能仓库。
+面向 QA 团队，覆盖测试计划、用例设计与评审、接口与 Web 测试、缺陷跟踪和上线评估。
 
-## 目录
-
-| 目录 | 用途 |
+| 目录 | 内容 |
 | --- | --- |
-| [`claude-skills/`](./claude-skills) | Claude Code 技能包 |
-| [`codex-skills/`](./codex-skills) | Codex 技能包 |
-| [`tools/`](./tools) | 仓库维护与 QA 自动化脚本 |
+| [Codex 技能](./codex-skills/) | [15 项 QA 精简包](./codex-skills/qa-v5.1.txt)和 [46 项完整清单](./codex-skills/MANIFEST.md) |
+| [Claude Code 技能](./claude-skills/) | Claude Code 安装说明与测试工具 |
+| [历史设计文档](./docs/archive/) | 历史方案，仅供追溯 |
 
-## 使用
+## 安装
 
-Claude Code：
+从仓库根目录运行。安装会替换目标下的同名目录，请先备份自定义内容。Codex 精简包包含共享规则，建议一起安装。
 
 ```bash
+# Codex QA v5.1 精简包
+bash codex-skills/scripts/install.sh --qa-v5.1
+
+# 如需全部 Codex 技能，改用以下命令
+bash codex-skills/scripts/install.sh
+
+# Claude Code
 bash claude-skills/scripts/install.sh all
 ```
 
-Codex：
+升级前请查看 [Codex 旧名称对照表](./codex-skills/README.md#skill-migration) 与 [运行配置](./codex-skills/README.md#runtime-setup)。PM 工作区和需求、禅道地址和项目、飞书身份均由使用者在本地配置。请勿提交个人配置和运行凭据。
 
-```bash
-bash codex-skills/scripts/install.sh
-```
-
-## 导航
-
-- [Claude Code 技能](./claude-skills/)
-- [Codex 技能](./codex-skills/)
-- [维护工具](./tools/)
+演示文稿技能 `dashiai-ppt` 已迁出。获授权的用户可从独立私有仓库安装，详见 [迁移说明](./codex-skills/README.md#skill-migration)。

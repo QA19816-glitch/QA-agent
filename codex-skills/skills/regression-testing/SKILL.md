@@ -1,6 +1,6 @@
 ---
 name: regression-testing
-description: "分析代码差异、需求变更或缺陷修复影响，列出必回归、建议回归和可选用例及依据。Select regression scope and rank cases after changes."
+description: "分析代码差异、需求变更或缺陷修复影响，列出必回归、建议回归和可选用例及依据。Select regression scope and rank cases after changes. 支持版本回归、UAT 计划与回滚检查。"
 license: MIT
 metadata:
   version: "0.10.2"
@@ -14,6 +14,8 @@ metadata:
 
 
 # 回归测试（regression-testing）
+
+版本回归与 UAT 使用[发布检查清单](references/release-uat.md)。本技能负责选取范围，执行交给 `qa-test-execution`，上线决策交给 `release-readiness`。
 
 代码变更 → 自动判断应该回归哪些测试。
 

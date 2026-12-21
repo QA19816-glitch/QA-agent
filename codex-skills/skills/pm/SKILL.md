@@ -35,6 +35,7 @@ Do not create a temporary specification file for ordinary submissions. File inpu
 Required fields:
 
 - `title`
+- `requirement_path` as a three-name JSON array unless a verified local default applies
 - `severity_key`: `p0`, `p1`, `p2`, or `p3`
 - `priority_key`: `urgent`, `high`, `medium`, or `low`
 - `steps`
@@ -57,12 +58,12 @@ Examples:
 - `保存没反应` → `点击保存后页面无响应且数据未提交`
 - `列表为空` → `进入数据列表后已有记录未展示`
 
-Defaults:
+## Routing defaults
 
-- requirement: `S基建 / 未分类 / 未分类Bug`
-- `requirement_id`: `109`
-- `found_environment`: exact value `test`
-- workspace: `2`
+- Set `PM_API_WORKSPACE_ID` privately or let the API resolve a unique default workspace.
+- Supply `requirement_path` as `[project set, project, requirement]` or set `PM_API_REQUIREMENT_PATH` to a JSON array in the private environment. Confirm ownership before using a default.
+- Provide a verified `requirement_id` in the input or allow a unique lookup. A private `PM_API_REQUIREMENT_ID` applies only to the exact configured path. Keep the workspace and requirement configuration together.
+- `found_environment` defaults to `test`.
 
 Preserve an explicitly supplied requirement, requirement ID, environment, owner, deadline, operating system, or browser.
 

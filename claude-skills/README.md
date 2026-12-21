@@ -1,6 +1,6 @@
 # Claude Code QA Skills
 
-专为 **Claude Code CLI** 设计的 QA 技能库，由大王（QA负责人）维护。
+专为 **Claude Code CLI** 设计的 QA 技能库。
 
 ## 包含技能（47个）
 
@@ -74,4 +74,4 @@ description: >
 
 | 目录 | 运行时 | 说明 |
 |------|--------|------|
-| `claude-skills/` | Claude Code CLI | **本目录**，大王当前主力 |
+| `claude-skills/` | Claude Code CLI | **本目录** |

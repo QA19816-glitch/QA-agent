@@ -26,6 +26,24 @@ bash codex-skills/scripts/install.sh --qa-v5.1
 - Use `api-testing` for API scripts, `playwright-cli` for repeatable browser flows, `agent-browser` for exploration and `pm` for defect submission.
 - Assess releases with `release-readiness`, track trends with `qa-quality-metrics` and review incidents with `quality-postmortem`.
 
+### Skill migration
+
+Use the new names in Codex prompts. The article detector resolves old names through `manifest.json` aliases. They are not separate installed commands. The installer leaves old folders untouched. Back up any customizations and move retired folders outside the skills directory if upgrading an existing full installation.
+
+| Previous name | Current entry | Retained guidance |
+| --- | --- | --- |
+| `qa-test-strategy` | `test-strategy` | [Project plan](skills/test-strategy/references/project-plan.md) and `qa-test-estimation` for effort |
+| `qa-api-testing` | `api-testing` | [Protocol checks](skills/api-testing/references/protocol-checklist.md) |
+| `qa-release-regression` | `regression-testing` | [UAT and rollback](skills/regression-testing/references/release-uat.md), `qa-test-execution` for runs and `release-readiness` for decisions |
+| `qa-web-ui-testing` | `qa-test-execution` | [Web UI checklist](skills/qa-test-execution/references/web-checklist.md) |
+| `playwright` | `playwright-cli` | [Wrapper script](skills/playwright-cli/scripts/playwright_cli.sh) and [examples](skills/playwright-cli/references/wrapper.md) |
+
+`playwright-interactive` remains a separate REPL workflow. The optional presentation skill has moved to a private repository. With access, install it into a new folder using the following command.
+
+```bash
+gh repo clone QA19816-glitch/dashiai-ppt "${CODEX_HOME:-$HOME/.codex}/skills/dashiai-ppt"
+```
+
 ### Runtime setup
 
 Use a Git checkout with symlink support. Keep the folders together. Execution and Excel share the design skill's wording and classification rules. The installer only copies skills. It does not install browser binaries, Python packages or private configuration.
@@ -36,7 +54,11 @@ For Python workflows, activate an environment with Python 3.9+ and the packages 
 python -m pip install PyYAML jsonschema pytest requests 'openpyxl>=3.1,<4'
 ```
 
-Install the matching CLI for browser tasks. The tested versions are `agent-browser` 0.45.1 and `@playwright/cli` 0.1.27. Set `PM_BASE_URL` privately before using PM, and configure `FEISHU_DOC_OPS` and `FEISHU_OWNER_OPEN_ID` locally for Feishu integration. No machine-specific paths or browser profiles are needed in Git.
+Install the matching CLI for browser tasks. The tested versions are `agent-browser` 0.45.1 and `@playwright/cli` 0.1.27. Keep deployment settings private.
+
+- For [PM](skills/pm/SKILL.md), set `PM_BASE_URL` and verify the workspace or specify `PM_API_WORKSPACE_ID`. Supply a three-part `requirement_path` per defect or configure `PM_API_REQUIREMENT_PATH` as a JSON array. See the [example](skills/pm/references/api-config.example.env).
+- For Zentao, configure `ZENTAO_URL`, `ZENTAO_PRODUCT_ID` and `ZENTAO_PROJECT_ID`.
+- For Feishu, configure `FEISHU_DOC_OPS` and `FEISHU_OWNER_OPEN_ID`.
 
 ### Sources
 

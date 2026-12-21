@@ -1,7 +1,6 @@
 {
   "title": "进入系统首页后页面内容未正常展示",
-  "requirement_path": ["S基建", "未分类", "未分类Bug"],
-  "requirement_id": 109,
+  "requirement_path": ["示例项目集", "示例项目", "示例需求"],
   "severity_key": "p3",
   "priority_key": "low",
   "found_environment": "test",

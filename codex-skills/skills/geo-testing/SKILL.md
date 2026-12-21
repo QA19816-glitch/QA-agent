@@ -1,10 +1,8 @@
 ---
 name: geo-testing
 description: GEO (Generative Engine Optimization) testing skill for verifying AI search engine visibility, brand mentions, and citation optimization. Use when user needs GEO testing, AI search optimization verification, brand visibility in LLM responses, or checking how well content performs in generative AI search results.
-compatibility:
-  tools:
-    - browser
-    - web_fetch
+metadata:
+  compatibility: "browser, web_fetch"
 ---
 
 # GEO Testing Skill

@@ -1,11 +1,11 @@
 ---
 name: qa-run
-description: End-to-end QA pipeline orchestration. Activate when 大王 says `/qa-run`, "跑一遍 QA", "给我跑测试", "把 XX 跑一轮", or provides a PRD/需求/feature to test. Runs: 需求分析 → 测试点抽取 → 用例生成 → 执行（API / Web E2E / Mobile 按需）→ 飞书云文档报告（默认授大王管理权）→ 未通过项自动转 BUG。
+description: End-to-end QA pipeline orchestration. Activate when the user says `/qa-run`, "跑一遍 QA", "给我跑测试", "把 XX 跑一轮", or provides a PRD/需求/feature to test. Runs: 需求分析 → 测试点抽取 → 用例生成 → 执行（API / Web E2E / Mobile 按需）→ 飞书云文档报告（默认授用户管理权）→ 未通过项自动转 BUG。
 ---
 
 # /qa-run — QA 一体化主命令
 
-大王只要抛一条需求/PRD/commit/URL，走完以下五步，最终返回一条飞书文档链接 + BUG 清单。
+用户只要抛一条需求/PRD/commit/URL，走完以下五步，最终返回一条飞书文档链接 + BUG 清单。
 
 ## 输入（任取其一或组合）
 
@@ -43,7 +43,7 @@ description: End-to-end QA pipeline orchestration. Activate when 大王 says `/q
 
 执行过程中产出：`results.jsonl`（每条用例一行：id/status=pass|fail|skip|blocked/evidence_paths/timings）、失败截图/日志目录。
 
-## 阶段 4 — 报告（默认飞书云文档 + 管理权给大王）
+## 阶段 4 — 报告（默认飞书云文档 + 管理权给用户）
 
 调用 `qa-test-report-generator` 生成 markdown，然后：
 
@@ -53,7 +53,7 @@ python3 ~/.claude/skills/_lib/feishu.py create \
   --content "<markdown>"
 ```
 
-返回的 `doc_token` / `url` 存住，后面的 BUG 链回到这篇报告。权限已默认授大王 `full_access`（管理权）。
+返回的 `doc_token` / `url` 存住，后面的 BUG 链回到这篇报告。验证用户的 `full_access`（管理权）授权结果，再报告成功。
 
 报告正文结构（固定顺序，便于扫读）：
 
@@ -69,7 +69,7 @@ python3 ~/.claude/skills/_lib/feishu.py create \
 对每条失败用例（status in [fail, blocked]）：
 
 1. `qa-bug-triage`：合并证据 → 生成 BUG 标题 / 复现步骤 / 严重度（P0-P3）/ 优先级 / 建议负责人。
-2. 按就绪的渠道提单（优先级：**禅道**`qa-zentao-defect-workflow` > `gh-issues` > 飞书 BUG 文档）。禅道配置读 `~/.claude/config/integrations.json#zentao`（默认产品 `S基座` id=3）。
+2. 按就绪的渠道提单（优先级：**禅道**`qa-zentao-defect-workflow` > `gh-issues` > 飞书 BUG 文档）。禅道配置读 `~/.claude/config/integrations.json#zentao`（使用本地配置的产品和项目 ID）。
 3. 在报告末尾登记 BUG 编号/链接并回写到追溯表。
 
 ### BUG 单硬规范（必须遵守，违反即回炉）
@@ -91,8 +91,8 @@ python3 ~/.claude/skills/_lib/feishu.py create \
 - 换一个不了解背景的开发，能否从标题直接定位问题？不能则重写
 
 **禅道提单额外要求：**
-- 创建时 payload 必须显式传 `project: 5`（基建S），不能只传 `product: 3`
-- 提单后用 API 复查：`project == 5`、`steps` 包含 `[步骤]/[结果]/[期望]` 且每段有内容、`files` 非空
+- 创建时 payload 必须显式传 本地配置的 `project`，不能只传 `product`
+- 提单后用 API 复查：`project == ZENTAO_PROJECT_ID`、`steps` 包含 `[步骤]/[结果]/[期望]` 且每段有内容、`files` 非空
 - 补附件走编辑页（`index.php?m=bug&f=edit&bugID=<id>`，`iframe[name="app-qa"]` 内 `input[name='files[]']`），保存后立刻 API 回查 steps 是否被覆盖
 - 查看/编辑用 `index.php?m=bug&f=view|edit&bugID=<id>`，不用 `/zentao/bug-view-<id>.html`（会重定向）
 
@@ -102,11 +102,11 @@ python3 ~/.claude/skills/_lib/feishu.py create \
 - GitHub Issue：上传到 assets.github.com，正文用 `![](url)`
 - 飞书 BUG 节：`drive/v1/medias/upload_all` → 拿 `file_token` → 插入 image block (block_type=27)
 
-每条 BUG 附图数量：主图 1 张 + 附证据 ≤ 3 张。附图失败时先建单、再用评论补图，并在汇报里告诉大王哪张没传。
+每条 BUG 附图数量：主图 1 张 + 附证据 ≤ 3 张。附图失败时先建单、再用评论补图，并在汇报里告诉用户哪张没传。
 
 ## 完成后交付
 
-返回给大王**一条消息**，包含：
+返回给用户**一条消息**，包含：
 - 飞书报告 URL
 - 通过率 / 用例总数 / BUG 数
 - TOP 3 风险点（一行一个）
@@ -117,4 +117,4 @@ python3 ~/.claude/skills/_lib/feishu.py create \
 ## 失败处理
 
 - 阶段 1-3 任意步骤失败：保留已完成产物，创建飞书报告说明"执行中断"，BUG 阶段跳过，返回中断原因 + 恢复指引。
-- 飞书文档创建失败：fallback 为本地 `~/.claude/cache/qa-reports/<ts>.md` 并把错误贴出来，让大王决定重试或手工传。
+- 飞书文档创建失败：fallback 为本地 `~/.claude/cache/qa-reports/<ts>.md` 并把错误贴出来，让用户决定重试或手工传。

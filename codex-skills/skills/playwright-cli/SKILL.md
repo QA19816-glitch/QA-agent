@@ -1,10 +1,12 @@
 ---
 name: playwright-cli
-description: "用于明确指定 Playwright、录制或生成可复用的 Web 自动化脚本、回放测试与分析 trace。Generate, run or debug Playwright tests and traces."
+description: "用于明确指定 Playwright、录制或生成可复用的 Web 自动化脚本、回放测试与分析 trace。Generate, run or debug Playwright tests and traces. 支持终端自动化和可选的 npx 包装脚本。"
 allowed-tools: Bash(playwright-cli:*) Bash(npx playwright:*) Bash(npx --no-install playwright:*)
 ---
 
 # Browser Automation with playwright-cli
+
+For the optional [npx wrapper](references/wrapper.md), use `$CODEX_HOME/skills/playwright-cli/scripts/playwright_cli.sh`. See [CLI examples](references/cli.md) and [workflows](references/workflows.md) for session and troubleshooting notes.
 
 Use the configured CLI for repeatable tests. A manual QA run stays in the visible in-app browser under `qa-test-execution`. Exploratory sessions use `agent-browser`.
 

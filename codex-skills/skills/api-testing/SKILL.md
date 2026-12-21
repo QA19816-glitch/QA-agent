@@ -1,6 +1,6 @@
 ---
 name: api-testing
-description: "根据 OpenAPI、Swagger 或已有接口用例生成可运行的接口测试脚本，按请求在授权环境执行 API 验证并收集证据。Generate and run API tests, check contracts and business effects."
+description: "根据 OpenAPI、Swagger 或已有接口用例生成可运行的接口测试脚本，按请求在授权环境执行 API 验证并收集证据。Generate and run API tests, check contracts and business effects. 也适用于 REST、GraphQL、RPC、Webhook 和 Postman/curl 手工检查。"
 license: MIT
 metadata:
   version: "0.10.2"
@@ -16,6 +16,8 @@ metadata:
 
 
 # API 测试（api-testing）
+
+需要手工检查或评审跨服务协议时，先看[接口覆盖清单与报告模板](references/protocol-checklist.md)。记录协议、预期响应和业务副作用，对证据脱敏。
 
 接口级测试——E2E 之外的另一条执行路径。
 

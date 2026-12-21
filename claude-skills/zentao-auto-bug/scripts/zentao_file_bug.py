@@ -4,9 +4,9 @@ zentao_file_bug.py — 自动向禅道提交 BUG 并上传附件
 
 用法:
   python zentao_file_bug.py \
-    --url http://HOST:8088 \
+    --url "$ZENTAO_URL" \
     --account admin --password secret \
-    --product-id 3 --project-id 5 \
+    --product-id "$ZENTAO_PRODUCT_ID" --project-id "$ZENTAO_PROJECT_ID" \
     --title "【模块】问题描述" \
     --steps "步骤文本（纯文本，自动转 HTML）" \
     --severity 2 --pri 2 \

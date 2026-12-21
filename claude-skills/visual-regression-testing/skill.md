@@ -76,8 +76,8 @@ async function capture(baseUrl, label) {
 }
 
 // 用法：BASE_URL=xxx COMPARE_URL=yyy node screenshot.js
-const baseUrl    = process.env.BASE_URL    || 'https://base-web-test.guadd.fun';
-const compareUrl = process.env.COMPARE_URL || 'https://base-web.guadd.fun';
+const { BASE_URL: baseUrl, COMPARE_URL: compareUrl } = process.env;
+if (!baseUrl || !compareUrl) throw new Error('请配置 BASE_URL 和 COMPARE_URL');
 
 (async () => {
   await capture(baseUrl, 'baseline');

@@ -37,7 +37,7 @@ await page.waitForTimeout(3000); // 等缩略图渲染出来再保存
 - 上传成功后 GET 一次拿到 `files` 里的 `fileID`，把内嵌图片标签写进 `steps` 的 `[结果]` 段并 PUT 回写：
 
 ```html
-<img src="http://13.158.151.116:8088/index.php?m=file&f=read&fileID=<id>" />
+<img src="${ZENTAO_URL}/index.php?m=file&f=read&fileID=<id>" />
 ```
 
   注意不要加 `t=` 参数（如 `&t=png`），会导致请求挂起超时；不带该参数返回 `200 image/*` 且能被 `<img>` 正常渲染。

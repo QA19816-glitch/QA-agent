@@ -20,7 +20,7 @@ Claude Code 全自动完成：REST API 创建缺陷 → Playwright 上传截图�
     "url": "http://YOUR_ZENTAO_HOST:PORT",
     "account": "YOUR_ACCOUNT",
     "password": "YOUR_PASSWORD",
-    "default_product_id": 3
+    "default_product_id": 10001
   }
 }
 ```
@@ -137,11 +137,12 @@ async def upload_attachment(zentao_url, account, password, bug_id, file_path):
 import asyncio
 
 # 配置
-ZENTAO_URL = "http://YOUR_HOST:8088"
-ACCOUNT    = "your_account"
-PASSWORD   = "your_password"
-PRODUCT_ID = 3   # 产品ID
-PROJECT_ID = 5   # 项目ID（可选）
+import os
+ZENTAO_URL = os.environ["ZENTAO_URL"]
+ACCOUNT = os.environ["ZENTAO_ACCOUNT"]
+PASSWORD = os.environ["ZENTAO_PASSWORD"]
+PRODUCT_ID = int(os.environ["ZENTAO_PRODUCT_ID"])
+PROJECT_ID = int(os.environ["ZENTAO_PROJECT_ID"])
 
 steps_html = """<p><strong>[步骤]</strong></p>
 <p>1. 打开页面 https://example.com/dashboard</p>
@@ -213,10 +214,10 @@ python -m playwright install chromium
 
 ```bash
 python scripts/zentao_file_bug.py \
-  --url http://HOST:8088 \
+  --url "$ZENTAO_URL" \
   --account admin \
   --password secret \
-  --product-id 3 \
+  --product-id "$ZENTAO_PRODUCT_ID" \
   --title "【登录页】密码框无法输入中文" \
   --steps-file /tmp/steps.html \
   --severity 2 \

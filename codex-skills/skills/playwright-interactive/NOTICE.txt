@@ -1,6 +1,6 @@
-This skill reuses the Playwright icon assets from `.codex/skills/playwright/assets/`.
+This skill reuses the Playwright icon assets from `.codex/skills/playwright-cli/assets/`.
 
-The local `playwright` skill attributes those assets to the Microsoft
+The local `playwright-cli` skill attributes those assets to the Microsoft
 `playwright-cli` repository.
 
 Copyright (c) Microsoft Corporation.

@@ -24,12 +24,16 @@ const requirementLookupPath = process.env.PM_API_REQUIREMENT_LOOKUP_PATH || "/pr
 const uiPath = process.env.PM_UI_PATH || "/workspace/quality-management";
 const timeoutMs = Number(process.env.PM_API_TIMEOUT_MS || 30_000);
 const persistenceDelayMs = Number(process.env.PM_API_PERSISTENCE_DELAY_MS || 350);
-let workspaceId = String(process.env.PM_API_WORKSPACE_ID ?? "2").trim();
+let workspaceId = String(process.env.PM_API_WORKSPACE_ID ?? "").trim();
 
-const defaultRequirementPath = ["S基建", "未分类", "未分类Bug"];
-const verifiedRequirementIds = new Map([
-  [defaultRequirementPath.join("\u0000"), "109"],
-]);
+function configuredPath() {
+  if (!process.env.PM_API_REQUIREMENT_PATH) return null;
+  try {
+    return JSON.parse(process.env.PM_API_REQUIREMENT_PATH);
+  } catch {
+    throw new Error("PM_API_REQUIREMENT_PATH must be a JSON array of three names");
+  }
+}
 
 const severityLabels = { p0: "致命（P0）", p1: "严重（P1）", p2: "一般（P2）", p3: "轻微（P3）" };
 const priorityLabels = { urgent: "紧急", high: "高", medium: "中", low: "低" };
@@ -82,9 +86,10 @@ async function readSpec({ file, jsonBase64 }) {
     throw new Error(`cannot read BUG spec: ${error.message}`);
   }
   if (!spec || typeof spec !== "object" || Array.isArray(spec)) throw new Error("BUG spec must be a JSON object");
-  const path = Array.isArray(spec.requirement_path) && spec.requirement_path.length
-    ? spec.requirement_path
-    : defaultRequirementPath;
+  const path = spec.requirement_path === undefined ? configuredPath() : spec.requirement_path;
+  if (!Array.isArray(path) || path.length !== 3 || !path.every(name => typeof name === "string" && name.trim())) {
+    throw new Error("Set requirement_path or PM_API_REQUIREMENT_PATH to [project set, project, requirement]");
+  }
   const actualResultDetails = normalizeNumberedLines(spec.actual_result);
   const expectedResultDetails = normalizeNumberedLines(spec.expected_result);
   const normalized = {
@@ -304,9 +309,13 @@ async function duplicateCheck(spec) {
 
 async function resolveRequirement(spec) {
   if (spec.requirement_id) return String(spec.requirement_id);
-  if (process.env.PM_API_REQUIREMENT_ID) return process.env.PM_API_REQUIREMENT_ID;
-  const verifiedId = verifiedRequirementIds.get([spec.project_set, spec.project, spec.requirement].join("\u0000"));
-  if (verifiedId) return verifiedId;
+  if (process.env.PM_API_REQUIREMENT_ID) {
+    const configured = configuredPath();
+    const requested = [spec.project_set, spec.project, spec.requirement];
+    if (Array.isArray(configured) && configured.length === 3 && requested.every((v, i) => v === configured[i])) {
+      return process.env.PM_API_REQUIREMENT_ID;
+    }
+  }
   let response;
   try {
     response = await request("GET", requirementLookupPath, { query: { project_set: spec.project_set, project: spec.project, title: spec.requirement, search: spec.requirement } });

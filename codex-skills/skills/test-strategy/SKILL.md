@@ -1,6 +1,6 @@
 ---
 name: test-strategy
-description: "制定测试策略、风险分级、测试范围与深度、自动化计划及长期回归策略。Plan test scope, risk priorities and coverage."
+description: "制定测试策略、风险分级、测试范围与深度、自动化计划及长期回归策略。Plan test scope, risk priorities and coverage. 支持项目测试计划、准入和退出标准。"
 license: MIT
 metadata:
   version: "0.10.2"
@@ -14,6 +14,8 @@ metadata:
 
 
 # 测试策略（test-strategy）
+
+编制完整测试计划时，使用[项目计划与风险矩阵](references/project-plan.md)梳理环境、数据、准入和退出标准。工期与人力估算交给 `qa-test-estimation`。
 
 回答"**这个功能应该怎么测**"——把风险翻译成**两域测试范围与深度**。策略位于"需求 → 风险分析 → **策略** → 测试设计 → 用例"链路中，跳过策略直接写用例是本框架明确反对的。
 

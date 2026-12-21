@@ -63,4 +63,4 @@ description: 国际化/本地化测试。Use when the user mentions 国际化、
 - 报错弹窗、Toast、Form 校验消息最容易漏
 - 数据来自后端的字段（分类、状态）通常后端不做 i18n
 
-记得最终报告走 feishu-doc，默认管理权给大王。
+记得最终报告走 feishu-doc，默认管理权给用户。
