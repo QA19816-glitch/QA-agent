@@ -1,16 +1,32 @@
 {
   "name": "codex-qa-skills",
-  "generatedAt": "2026-05-11T06:55:02.973Z",
-  "source": "Local Codex skills exported from ~/.codex/skills",
-  "count": 40,
+  "generatedAt": "2026-12-21T04:11:12Z",
+  "source": "codex-skills/skills",
+  "count": 52,
   "skills": [
     {
+      "name": "agent-browser",
+      "description": "用于用户指定 agent-browser、探索性网页测试、临时隔离会话或交互式快照排查。Use for exploratory browser QA and dogfooding."
+    },
+    {
       "name": "android-emulator-qa",
-      "description": "\"Use when validating Android feature flows in an emulator with adb-driven launch, input, UI-tree inspection, screenshots, and logcat capture.\""
+      "description": "Use when validating Android feature flows in an emulator with adb-driven launch, input, UI-tree inspection, screenshots, and logcat capture."
     },
     {
       "name": "android-performance",
       "description": "Gather and interpret Android performance evidence on an adb target using Simpleperf CPU profiles, Perfetto or Compose traces, gfxinfo frame data, dumpsys meminfo snapshots, Java heap dumps, and native allocation traces. Use when asked to profile an Android app flow, find CPU-heavy functions, diagnose jank, capture startup or frame timing evidence, compare before/after performance, explain what code is taking time, or gather memory/leak profiling artifacts."
+    },
+    {
+      "name": "api-testing",
+      "description": "根据 OpenAPI、Swagger 或已有接口用例生成可运行的接口测试脚本，按请求在授权环境执行 API 验证并收集证据。Generate and run API tests, check contracts and business effects."
+    },
+    {
+      "name": "core",
+      "description": "供其他 QA 技能按需读取的共享方法、规则和脚本依赖，不作为独立任务入口。Shared QA resources only."
+    },
+    {
+      "name": "dashiai-ppt",
+      "description": "制作 PPT、演示文稿、幻灯片、汇报材料时使用。DashiAI PPT 基于预置视觉主题组合页面,生成可离线打开、可在浏览器编辑的 HTML 演示,支持导出 PPTX / PDF 文件。"
     },
     {
       "name": "feishu-cloud-docs",
@@ -25,20 +41,24 @@
       "description": "Use when the user asks for Apache JMeter, JMeter, JMX, JTL, .jmx plans, .jtl result analysis, non-GUI load tests, stress tests, spike tests, soak tests, capacity tests, ramp-up design, thread groups, timers, assertions, or JMeter HTML reports."
     },
     {
-      "name": "pm",
-      "description": "Submit, update, deduplicate, and verify BUGs in PM项目管理平台 with requirement association, impact-based severity and priority, evidence, and saved-detail verification. Use when the user asks to 提 BUG, 报 BUG, 提交缺陷, or file a defect without naming a platform; also use when PM项目管理平台, PM平台, PM, 当前平台, or its quality-management URL is named. Do not use for requests that explicitly name Zentao/禅道."
-    },
-    {
       "name": "pdf",
-      "description": "\"Use when tasks involve reading, creating, or reviewing PDF files where rendering and layout matter; prefer visual checks by rendering pages (Poppler) and use Python tools such as `reportlab`, `pdfplumber`, and `pypdf` for generation and extraction.\""
+      "description": "Use when tasks involve reading, creating, or reviewing PDF files where rendering and layout matter; prefer visual checks by rendering pages (Poppler) and use Python tools such as `reportlab`, `pdfplumber`, and `pypdf` for generation and extraction."
     },
     {
       "name": "playwright",
-      "description": "\"Use when the task requires automating a real browser from the terminal (navigation, form filling, snapshots, screenshots, data extraction, UI-flow debugging) via `playwright-cli` or the bundled wrapper script.\""
+      "description": "Use when the task requires automating a real browser from the terminal (navigation, form filling, snapshots, screenshots, data extraction, UI-flow debugging) via `playwright-cli` or the bundled wrapper script."
+    },
+    {
+      "name": "playwright-cli",
+      "description": "用于明确指定 Playwright、录制或生成可复用的 Web 自动化脚本、回放测试与分析 trace。Generate, run or debug Playwright tests and traces."
     },
     {
       "name": "playwright-interactive",
-      "description": "\"Persistent browser and Electron interaction through `js_repl` for fast iterative UI debugging.\""
+      "description": "Persistent browser and Electron interaction through `js_repl` for fast iterative UI debugging."
+    },
+    {
+      "name": "pm",
+      "description": "Submit, deduplicate, and verify BUGs in PM项目管理平台 through the fast direct API workflow. Use when the user asks to 提 BUG, 报 BUG, 提交缺陷, 快速提 BUG, 随机提一个, or names PM项目管理平台, PM平台, PM, 当前平台, or its quality-management URL. Do not use for requests that explicitly name Zentao/禅道."
     },
     {
       "name": "qa-ai-llm-testing",
@@ -93,6 +113,10 @@
       "description": "Plan and execute safe production inspection, online巡检, post-release verification, synthetic checks, smoke monitoring, canary validation, alert review, log spot checks, and rollback decision evidence without destructive production actions."
     },
     {
+      "name": "qa-quality-metrics",
+      "description": "汇总执行和缺陷数据，定义质量指标、质量看板、趋势和管理层报告。Track QA metrics and quality trends."
+    },
+    {
       "name": "qa-release-regression",
       "description": "Plan and execute release QA, smoke tests, regression suites, UAT support, production verification, rollback checks, go/no-go decisions, risk acceptance, release notes QA, and post-release monitoring."
     },
@@ -118,15 +142,24 @@
     },
     {
       "name": "qa-test-case-design",
-      "description": "Design detailed manual or executable test cases from requirements, prototypes, PRDs, user stories, APIs, bugs, or change notes. Use for equivalence classes, boundary values, decision tables, state transitions, pairwise combinations, scenario tests, negative tests, regression suites, smoke suites, and Feishu-style test case documents."
+      "description": "用例设计主入口。根据 PRD、验收标准、需求、原型链接、截图或指定模板编写手工测试用例，支持飞书卡片、冒烟与回归用例设计、原型差异分析和需求追踪。Design manual test cases and preserve supplied templates. 仅设计时不执行。"
     },
     {
-      "name": "qa-test-execution",
-      "description": "Design and execute an end-to-end QA workflow from requirements, PRDs, prototypes, API specifications, change notes, Feishu wiki/docx, Markdown, structured JSON, or existing test cases. Use when the user asks to 生成并执行测试用例、从需求开始测试、照着测试用例执行、跑冒烟/回归、记录结果、失败提 BUG、生成测试用例和执行报告, or wants one integrated requirement-to-case-to-PM项目管理平台-to-Feishu workflow."
+      "name": "test-case-xlsx-generator",
+      "description": "仅在明确要求将测试用例导出为 Excel / XLSX、生成分类测试工作簿，或基于现有工作簿与配套 payload JSON 增量修订时使用。Export or version an Excel test-case workbook.",
+      "directory": "qa-test-case-xlsx-senshanshan"
     },
     {
       "name": "qa-test-environment-platform",
       "description": "Manage and verify QA test environments, platform readiness, environment parity, accounts, test data, configuration, feature flags, service dependencies, deploy status, access, reset/cleanup, and environment health for testing."
+    },
+    {
+      "name": "qa-test-estimation",
+      "description": "根据测试范围、复杂度与历史基线估算工时、人天、排期及资源需求。Estimate QA effort, schedule and staffing."
+    },
+    {
+      "name": "qa-test-execution",
+      "description": "实际运行冒烟测试、回归测试或已有用例，生成并执行用例，记录运行结果、复核失败、按需提 BUG 并交付执行报告。Execute or resume QA runs and collect evidence. 仅编写用例、列出回归范围或讨论能否上线时无需启动执行。"
     },
     {
       "name": "qa-test-strategy",
@@ -141,8 +174,36 @@
       "description": "Prepare, submit, update, and verify bugs/defects specifically in Zentao/禅道 with clean titles, concise steps, actual results, expected results, severity, priority, attachments, screenshots, and focused Chinese bug descriptions. Use only when the user explicitly names Zentao/禅道 or supplies a Zentao URL, or when updating, triaging, retesting, or attaching evidence to an identified Zentao defect. Generic requests such as 提 BUG or 报 BUG default to PM and must not trigger this skill."
     },
     {
+      "name": "quality-postmortem",
+      "description": "针对已发生的线上漏测、质量事故或重复缺陷开展复盘和根因分析，形成改进事项与验证方式。Investigate escaped defects and conduct a blameless postmortem."
+    },
+    {
+      "name": "regression-testing",
+      "description": "分析代码差异、需求变更或缺陷修复影响，列出必回归、建议回归和可选用例及依据。Select regression scope and rank cases after changes."
+    },
+    {
+      "name": "release-readiness",
+      "description": "版本发布准入、上线评审、是否可以发版、灰度观察标准与回滚决策。Assess go/no-go, release sign-off evidence and rollback criteria."
+    },
+    {
       "name": "requirement-to-testpoints",
       "description": "Extract structured QA test points from PRDs, requirement documents, change notes, product specs, user flows, API specs, prototypes, or feature summaries. Use when the user asks to extract test points, testing points, QA coverage, coverage gaps, edge cases, requirement-to-test mapping, or an initial checklist before writing full test cases."
+    },
+    {
+      "name": "security-audit",
+      "description": "Audit codebases and infrastructure for security issues. Use when scanning dependencies for vulnerabilities, detecting hardcoded secrets, checking OWASP top 10 issues, verifying SSL/TLS, auditing file permissions, or reviewing code for injection and auth flaws."
+    },
+    {
+      "name": "security-scan-agent",
+      "description": "自动扫描 API 接口的 OWASP Top 10 安全风险，用于授权测试环境中的安全测试、漏洞发现、越权检查和风险报告生成。"
+    },
+    {
+      "name": "test-case-review",
+      "description": "对已有用例进行独立评审，检查覆盖遗漏、可执行性、追踪与冗余。只评审时提供意见，需要修改时默认在副本上修订。Review existing test cases and preserve originals."
+    },
+    {
+      "name": "test-strategy",
+      "description": "制定测试策略、风险分级、测试范围与深度、自动化计划及长期回归策略。Plan test scope, risk priorities and coverage."
     },
     {
       "name": "web-article-extractor",
@@ -150,19 +211,7 @@
     },
     {
       "name": "wechat-skill-auto-installer",
-      "description": "Automatically identify skills, tool packages, GitHub skill repositories, and installable QA-agent bundles from WeChat public-account articles or article text, then check local Codex skill installation and install or update matching skills when the user asks to install, upgrade, or \"把技能装上\"."
-    },
-    {
-      "name": "security-scan-agent",
-      "description": "自动扫描 API 接口的 OWASP Top 10 安全风险，用于授权测试环境中的安全测试、漏洞发现、越权检查和风险报告生成。"
-    },
-    {
-      "name": "security-audit",
-      "description": "Audit codebases and infrastructure for security issues. Use when scanning dependencies for vulnerabilities, detecting hardcoded secrets, checking OWASP top 10 issues, verifying SSL/TLS, auditing file permissions, or reviewing code for injection and auth flaws."
-    },
-    {
-      "name": "dashiai-ppt",
-      "description": "Generate editable HTML presentation decks and export them to PPTX or PDF with the bundled DashiAI renderer."
+      "description": "Automatically identify skills, tool packages, GitHub skill repositories, and installable QA-agent bundles from WeChat public-account articles or article text, then check local Codex skill installation and install or update matching skills when the user asks to install, upgrade, or \"把技能装上\". Use when the user sends a mp.weixin.qq.com link and mentions skills, installation, upgrade, auto install, or wants the article's skills installed."
     }
   ]
 }

@@ -20,4 +20,4 @@ Calculate pass rate as `Pass / (Pass + Fail)`. Exclude `Blocked` and `Skipped` f
 
 Evidence links must not expose local credentials or inaccessible temporary paths. Attach or upload material when the Feishu integration supports it; otherwise describe evidence and keep the local artifact path explicit.
 
-Grant the configured user `full_access`. Report document creation and permission results separately.
+Use the existing Feishu recipient and permission configuration and verify actual access. Report document creation and permission results separately.

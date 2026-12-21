@@ -139,10 +139,25 @@ try {
   assert.equal(dryRun.requirement_id, "109");
   assert.equal(dryRun.request.payload.requirement_id, 109);
   assert.equal(dryRun.request.payload.found_environment, "test");
-  assert.equal(dryRun.request.payload.reproduction_steps, "[步骤]\n1. 打开页面\n2. 触发问题\n3. 查看结果\n4. 记录异常");
-  assert.doesNotMatch(dryRun.request.payload.reproduction_steps, /\[实际结果\]|\[期望结果\]/);
-  assert.equal(dryRun.request.payload.actual_result, "1. 页面提示错误\n2. 数据未保存");
-  assert.equal(dryRun.request.payload.expected_result, "1. 操作成功\n2. 数据正常保存");
+  const dryRunReproduction = JSON.parse(dryRun.request.payload.reproduction_steps);
+  assert.deepEqual(dryRunReproduction.content, [
+    { type: "paragraph", content: [{ type: "text", text: "[步骤]" }] },
+    { type: "paragraph", content: [{ type: "text", text: "1. 打开页面" }] },
+    { type: "paragraph", content: [{ type: "text", text: "2. 触发问题" }] },
+    { type: "paragraph", content: [{ type: "text", text: "3. 查看结果" }] },
+    { type: "paragraph", content: [{ type: "text", text: "4. 记录异常" }] },
+    { type: "paragraph" },
+    { type: "paragraph", content: [{ type: "text", text: "[实际结果]" }] },
+    { type: "paragraph", content: [{ type: "text", text: "1. 页面提示错误" }] },
+    { type: "paragraph", content: [{ type: "text", text: "2. 数据未保存" }] },
+    { type: "paragraph" },
+    { type: "paragraph", content: [{ type: "text", text: "[预期结果]" }] },
+    { type: "paragraph", content: [{ type: "text", text: "1. 操作成功" }] },
+    { type: "paragraph", content: [{ type: "text", text: "2. 数据正常保存" }] },
+    { type: "paragraph" },
+  ]);
+  assert.equal(dryRun.request.payload.actual_result, "详见上方“复现步骤”中的[实际结果]竖列明细。");
+  assert.equal(dryRun.request.payload.expected_result, "详见上方“复现步骤”中的[预期结果]竖列明细。");
   assert.equal(requestLog.some(item => item.method === "POST"), false, "dry-run must not create a BUG");
   assert.equal(requestLog.some(item => item.path.includes("workspaces")), false, "verified workspace must not be rediscovered");
   assert.equal(requestLog.some(item => item.path.includes("requirement-scope")), false, "verified requirement must not be rediscovered");
@@ -174,10 +189,9 @@ try {
   assert.equal(createBody.requirement_id, 109);
   assert.equal(createBody.severity_key, "p3");
   assert.equal(createBody.priority_key, "low");
-  assert.equal(createBody.reproduction_steps, "[步骤]\n1. 打开页面\n2. 触发问题\n3. 查看结果\n4. 记录异常");
-  assert.doesNotMatch(createBody.reproduction_steps, /\[实际结果\]|\[期望结果\]/);
-  assert.equal(createBody.actual_result, "1. 页面提示错误\n2. 数据未保存");
-  assert.equal(createBody.expected_result, "1. 操作成功\n2. 数据正常保存");
+  assert.deepEqual(JSON.parse(createBody.reproduction_steps), dryRunReproduction);
+  assert.equal(createBody.actual_result, "详见上方“复现步骤”中的[实际结果]竖列明细。");
+  assert.equal(createBody.expected_result, "详见上方“复现步骤”中的[预期结果]竖列明细。");
 
   requestLog.length = 0;
   createdBug = null;

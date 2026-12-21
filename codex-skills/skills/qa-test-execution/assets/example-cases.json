@@ -12,6 +12,7 @@
       "steps": ["打开目标页面"],
       "expected": ["页面主内容可见且无阻断错误"],
       "priority": "P0",
+      "tags": ["smoke"],
       "executor": "web",
       "safety": "auto"
     },

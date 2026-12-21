@@ -1,0 +1,4 @@
+interface:
+  display_name: "测试用例 Excel 导出"
+  short_description: "将测试用例导出为分类工作簿，保留配套数据并支持版本增量修订"
+  default_prompt: "用 $test-case-xlsx-generator 导出分类 Excel，保留原用例编号和配套 JSON。"

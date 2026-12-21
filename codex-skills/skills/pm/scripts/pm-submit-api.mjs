@@ -14,7 +14,7 @@ import { existsSync } from "node:fs";
 import process from "node:process";
 import { performance } from "node:perf_hooks";
 
-const siteUrl = (process.env.PM_BASE_URL || "https://pm-prod.vibeworld.top").replace(/\/$/, "");
+const siteUrl = (process.env.PM_BASE_URL || "").replace(/\/$/, "");
 const apiBaseUrl = (process.env.PM_API_BASE_URL || `${siteUrl}/api/v1/platform`).replace(/\/$/, "");
 const createPath = process.env.PM_API_CREATE_PATH || "/quality/bugs";
 const listPath = process.env.PM_API_LIST_PATH || "/quality/bugs";
@@ -60,6 +60,16 @@ function normalizeNumberedLines(value) {
   return text.replace(/[ \t]+$/gm, "").trim();
 }
 
+function independentResultValue(sectionTitle, detailedValue) {
+  const lines = String(detailedValue || "")
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map(line => line.trim())
+    .filter(Boolean);
+  if (lines.length <= 1) return lines[0] || "";
+  return `详见上方“复现步骤”中的${sectionTitle}竖列明细。`;
+}
+
 async function readSpec({ file, jsonBase64 }) {
   if (!file && !jsonBase64) usage();
   let spec;
@@ -75,6 +85,8 @@ async function readSpec({ file, jsonBase64 }) {
   const path = Array.isArray(spec.requirement_path) && spec.requirement_path.length
     ? spec.requirement_path
     : defaultRequirementPath;
+  const actualResultDetails = normalizeNumberedLines(spec.actual_result);
+  const expectedResultDetails = normalizeNumberedLines(spec.expected_result);
   const normalized = {
     ...spec,
     title: normalizeTitle(spec.title),
@@ -85,11 +97,13 @@ async function readSpec({ file, jsonBase64 }) {
     severity_key: spec.severity_key || "",
     priority_key: spec.priority_key || "",
     steps: normalizeNumberedLines(spec.steps),
-    actual_result: normalizeNumberedLines(spec.actual_result),
-    expected_result: normalizeNumberedLines(spec.expected_result),
+    actual_result_details: actualResultDetails,
+    expected_result_details: expectedResultDetails,
+    actual_result: independentResultValue("[实际结果]", actualResultDetails),
+    expected_result: independentResultValue("[预期结果]", expectedResultDetails),
   };
   if (!normalized.title || normalized.title === "【Codex自动化】") throw new Error("title is required");
-  for (const [key, label] of [["steps", "steps"], ["actual_result", "actual_result"], ["expected_result", "expected_result"]]) {
+  for (const [key, label] of [["steps", "steps"], ["actual_result_details", "actual_result"], ["expected_result_details", "expected_result"]]) {
     if (!normalized[key]) throw new Error(`${label} is required`);
   }
   if (!normalized.project_set || !normalized.project || !normalized.requirement) {
@@ -199,11 +213,83 @@ function extractId(value) {
   return String(value.id ?? value.bug_id ?? value.bugId ?? value.data?.id ?? value.data?.bug_id ?? value.data?.bugId ?? "");
 }
 
+function paragraph(text = "") {
+  return text ? { type: "paragraph", content: [{ type: "text", text }] } : { type: "paragraph" };
+}
+
+function sectionNodes(title, value) {
+  const lines = String(value || "").replace(/\r\n?/g, "\n").split("\n").map(line => line.trim()).filter(Boolean);
+  return [paragraph(title), ...lines.map(line => paragraph(line)), paragraph()];
+}
+
 function reproductionText(spec, inlineImageUrl) {
-  const text = `[步骤]\n${spec.steps}`;
-  if (!inlineImageUrl) return text;
-  const escapedUrl = String(inlineImageUrl).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-  return `${text}\n\n证据截图\n<img src="${escapedUrl}" alt="证据截图">`;
+  const content = [
+    ...sectionNodes("[步骤]", spec.steps),
+    ...sectionNodes("[实际结果]", spec.actual_result_details),
+    ...sectionNodes("[预期结果]", spec.expected_result_details),
+  ];
+  if (inlineImageUrl) {
+    content.push(
+      paragraph("证据截图"),
+      {
+        type: "image",
+        attrs: {
+          src: String(inlineImageUrl),
+          alt: "证据截图",
+          title: null,
+          width: null,
+          height: null,
+        },
+      },
+      paragraph(),
+    );
+  }
+  return JSON.stringify({ type: "doc", content });
+}
+
+function parseReproduction(value) {
+  let document;
+  try {
+    document = JSON.parse(String(value || ""));
+  } catch {
+    throw new Error("Saved reproduction is not valid TipTap JSON");
+  }
+  if (document?.type !== "doc" || !Array.isArray(document.content)) {
+    throw new Error("Saved reproduction is not a TipTap document");
+  }
+  return document;
+}
+
+function reproductionParagraphs(document) {
+  return document.content
+    .filter(node => node?.type === "paragraph")
+    .map(node => Array.isArray(node.content) ? node.content.map(part => part?.text || "").join("") : "");
+}
+
+function verifyReproduction(savedValue, spec, inlineImageUrl) {
+  const document = parseReproduction(savedValue);
+  const paragraphs = reproductionParagraphs(document);
+  const expectedParagraphs = [
+    "[步骤]",
+    ...spec.steps.split("\n"),
+    "",
+    "[实际结果]",
+    ...spec.actual_result_details.split("\n"),
+    "",
+    "[预期结果]",
+    ...spec.expected_result_details.split("\n"),
+    "",
+  ];
+  if (inlineImageUrl) expectedParagraphs.push("证据截图", "");
+  if (JSON.stringify(paragraphs) !== JSON.stringify(expectedParagraphs)) {
+    throw new Error("Saved reproduction paragraph order or vertical line layout mismatch");
+  }
+  if (inlineImageUrl) {
+    const images = document.content.filter(node => node?.type === "image");
+    if (images.length !== 1 || images[0]?.attrs?.src !== inlineImageUrl) {
+      throw new Error("Saved reproduction screenshot node mismatch");
+    }
+  }
 }
 
 async function duplicateCheck(spec) {
@@ -295,6 +381,7 @@ async function uploadScreenshot(spec, requirementId) {
 }
 
 async function main() {
+  if (!siteUrl) throw new Error("Configure PM_BASE_URL before using the submitter");
   const started = performance.now();
   const args = process.argv.slice(2);
   let dryRun = false;
@@ -350,12 +437,8 @@ async function main() {
   if (![spec.severity_key, severityLabels[spec.severity_key]].includes(savedSeverity)) throw new Error(`Saved severity mismatch: ${savedSeverity ?? "missing"}`);
   const savedPriority = saved?.priority_key ?? saved?.priorityKey ?? saved?.priority?.key ?? saved?.priority;
   if (![spec.priority_key, priorityLabels[spec.priority_key]].includes(savedPriority)) throw new Error(`Saved priority mismatch: ${savedPriority ?? "missing"}`);
-  const savedReproduction = String(saved?.reproduction_steps ?? saved?.reproductionSteps ?? saved?.steps ?? "").replace(/\r\n?/g, "\n");
-  if (!savedReproduction.includes("[步骤]")) throw new Error("Saved reproduction is missing: [步骤]");
-  if (!savedReproduction.includes(spec.steps)) throw new Error("Saved reproduction steps mismatch");
-  for (const duplicateSection of ["[实际结果]", "[期望结果]"]) {
-    if (savedReproduction.includes(duplicateSection)) throw new Error(`Saved reproduction must not duplicate: ${duplicateSection}`);
-  }
+  const savedReproduction = saved?.reproduction_steps ?? saved?.reproductionSteps ?? saved?.steps ?? "";
+  verifyReproduction(savedReproduction, spec, inlineImageUrl);
   const savedActualResult = String(saved?.actual_result ?? saved?.actualResult ?? "");
   if (savedActualResult !== spec.actual_result) throw new Error(`Saved actual result mismatch: ${savedActualResult || "missing"}`);
   const savedExpectedResult = String(saved?.expected_result ?? saved?.expectedResult ?? "");

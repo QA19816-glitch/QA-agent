@@ -1,56 +1,166 @@
 ---
 name: qa-test-case-design
-description: Design risk-prioritized, traceable, execution-ready test cases from requirements, PRDs, user stories, prototypes, APIs, technical notes, change lists, historical defects, or multiple conflicting sources. Use when the user asks to 编写测试用例、生成测试用例、测试用例设计、冒烟/回归用例、Feishu-style test case documents, boundary/negative/permission/state/concurrency coverage, or requirement-to-case traceability.
+description: "用例设计主入口。根据 PRD、验收标准、需求、原型链接、截图或指定模板编写手工测试用例，支持飞书卡片、冒烟与回归用例设计、原型差异分析和需求追踪。Design manual test cases and preserve supplied templates. 仅设计时不执行。"
+metadata:
+  version: "5.1"
 ---
 
-# QA Test Case Design
+# QA Test Case Design（v5.1 融合版）
 
-Generate full test cases rather than a flat list of test points. Preserve the user's preferred Chinese and Feishu delivery style by default.
+## 交付方式
+
+先识别交付目标，用同一份设计结果生成所需格式，已有用例沿用原编号。
+
+- 未指定模板时默认六类飞书卡片。下文飞书格式、卡片编号、章节顺序和卡片脚本仅用于该格式。
+- 已提供模板时优先按 [外部模板规则](references/template-fidelity.md) 填充。指定 Saleem 风格手工表格时使用 [手工用例表](output-templates/manual-table.md)。CSV 与 TSV 按目标分隔符回读。
+- 指定分类 Excel 时将设计结果交给 `test-case-xlsx-generator` 导出一次。仅更新已有工作簿时直接使用该技能，避免整套重写。由 Excel 技能委托设计时只返回结构化用例，不再次调用导出。
+- 用户只要求审查已有用例时交给 `test-case-review`。要求实际执行或生成并执行时由 `qa-test-execution` 统筹，设计阶段只交付用例和所需的 JSON。
+- 所有格式均按风险设计、核对覆盖与去重。只在需要飞书卡片时生成卡片文档。
+
+## 飞书文档输出铁律
+
+1. **禁止正文 H1 重复标题**：`payload.title` 已作为飞书文档顶部标题。`payload.content` 正文**禁止**以 `# H1` 标题开头，直接从 `## 文档信息` 开始。违反此规则会导致飞书大纲出现两次标题。
+2. **分类标题必须带条数**：每个分类章节的 H2 标题必须携带该分类实际用例条数，格式为 `## 一、功能用例（FN）— {N} 条`。这样用户在飞书大纲中无需展开即可看到每个分类有多少用例。
+
+## 核心输出格式
+
+**卡片式**：每条用例一张独立卡片，包含属性小表 + 步骤预期对照表。
+
+**六维度分类**（每个分类一个章节）：
+1. 功能用例（FN）— 核心路径、正向流程
+2. 表单校验（FM）— 必填、格式、长度
+3. 边界值（BV）— 临界值、极值、空值
+4. 异常场景（EX）— 网络、服务、并发
+5. 界面交互（UI）— 按钮状态、布局、焦点
+6. 权限安全（SE）— 越权、锁定、加密
+
+飞书卡片的扩展维度使用标签表示，按六类汇总。
 
 ## Workflow
 
-1. Inventory the supplied sources, in-scope behavior, exclusions, roles, states, rules, data, dependencies, and known risks.
-2. Separate confirmed facts, source conflicts, assumptions, and information gaps. Never silently choose between conflicting sources.
-3. Rank coverage by business impact and failure probability. Use P0-P3 and explain the highest-risk decisions.
-4. Select appropriate design methods: equivalence classes, boundary values, decision tables, state transitions, pairwise combinations, user journeys, error guessing, and regression history.
-5. Add positive, negative, boundary, permission, state, duplicate-submit, concurrency, timeout, retry, rollback, stale-data, and integration coverage where relevant.
-6. Bind every case to a requirement, story, rule, or risk ID. When no ID exists, create a stable short trace label and mark it as derived.
-7. Keep each case independently executable: explicit preconditions, deterministic data, numbered actions, and observable expected results.
-8. Produce a smoke subset, recommended execution order, automation candidates, and release-blocking checks when the scope warrants them.
-9. Deliver a usable first draft when information is incomplete, while marking assumptions and gaps instead of inventing fields, endpoints, error codes, environments, or root causes.
+### Step 1：输入盘点
 
-## Output Selection
+识别所有输入源：需求 / PRD / 用户故事 / 验收标准 / API / 原型 / 截图 / 现有用例。
+列出已确认事实、来源冲突、假设和信息缺口。
 
-- Default to the Feishu-style document for Chinese requirements and formal QA deliverables. Read `output-templates/feishu-test-cases.md`.
-- Use the structured template when the user requests Markdown, JSON-ready fields, a case-management import shape, or explicit Trace/Type/Test data columns. Read `output-templates/structured-test-cases.md`.
-- For a small smoke request from one simple source, keep the output lightweight. Do not force report-style sections that do not improve execution.
-- For multiple sources, high-risk scope, formal review, or release decisions, read and follow `prompts/advanced-test-case-design.md`.
+### Step 2：需求分析
 
-## Feishu Defaults
+提取功能模块、页面、字段、操作、工作流、业务规则、校验规则、搜索筛选排序等。
 
-- Use: document title, 文档信息, 测试用例汇总, then numbered module sections and subsections.
-- Put a separate table under each subsection with columns: `用例ID`、`用例名称`、`前置条件`、`测试步骤`、`预期结果`、`优先级`.
-- Number steps and expected results inside cells.
-- Avoid one giant table and avoid replacing the case document with report-style narrative.
-- Add traceability, test data, assumptions, smoke scope, and automation notes outside the core six-column table unless the user asks for expanded columns.
+### Step 3：Mockup 对比（可选）
 
-## Quality Gates
+收到在线原型链接时，读取 [原型检查清单](references/live-mockup-url-review.md)，在授权范围内浏览页面、导航、弹窗和控件状态。记录脱敏链接、可达页面、实际观察和受限部分。仅有截图则注明可观察范围。
+按需求编号列出已覆盖、未体现、额外元素、冲突和待确认项。将有依据的差异转为可追踪用例，缺少证据的行为标为推断，未能打开的页面不能判断为功能缺失。设计阶段不提交真实操作。
 
-- Give high-risk paths positive, negative, and boundary coverage, or explain the omission.
-- Ensure priority reflects real impact and probability; do not distribute priorities evenly.
-- Keep case IDs stable and unique, such as `TC-LOGIN-001`.
-- Ensure every expected result is pass/fail observable; avoid “系统正常” or “符合预期”.
-- Prevent duplicate low-value cases and hidden multi-purpose cases.
-- Keep trace-matrix case IDs consistent with the case tables.
-- Read `references/case-writing-rules.md` when detailed design or automation guidance is needed.
-- Run `scripts/validate_testcases.py` against saved Markdown deliverables when the task creates a local artifact.
+### Step 4：覆盖地图（必须先于用例生成）
 
-## Pre-delivery Check
+| 分类 | 覆盖范围 | 预计用例数 | 关键风险 |
+|:---|:---|:---|:---|
 
-- [ ] Scope, source list, and priority logic are clear for formal/high-risk work.
-- [ ] Facts, conflicts, assumptions, and gaps are separated.
-- [ ] Required Feishu sections or requested structured fields are present.
-- [ ] Steps are numbered and expected results are observable.
-- [ ] High-risk paths include positive, negative, and boundary protection.
-- [ ] Trace references and case IDs are aligned.
-- [ ] Smoke subset, execution order, and automation candidates are included when useful.
+使用 `references/qa-coverage-checklist.md` 检查完整性。
+使用 `references/classification-rules.md` 确认分类。
+使用 `references/boundary-edge-case-checklist.md` 补充边界。
+
+### Step 5：用例生成（飞书卡片示例）
+
+每张卡片结构：
+
+```
+### {编号} {用例名称}
+
+| 属性 | 值 |
+|:---|:---|
+| 优先级 | P0/P1/P2/P3 |
+| 追踪 | REQ-XX |
+| 来源 | 需求/原型/推断风险 |
+
+**前置条件**
+1. {具体可执行条件}
+
+**步骤 → 预期**
+
+| # | 操作 | 预期结果 |
+|:--|:---|:---|
+| 1 | {动词开头} | {可观察结果} |
+
+**备注** {补充信息}
+
+---
+```
+
+**编号规则**：分类前缀 + 模块缩写 + 3位序号
+- FN=功能、FM=表单校验、BV=边界值、EX=异常、UI=界面、SE=安全
+
+**用例标题**：动词 + 对象 + 可观察结果。禁止"功能测试"、"系统正常"。
+
+**前置条件**：可执行的环境、账户、数据状态。禁止"按需准备"。
+
+**步骤与预期**：3列对照表（# | 操作 | 预期），编号对应，一目了然。
+
+**预期结果**：具体可观察行为。禁止"符合预期"、"系统正常"、"正常显示"。
+
+**优先级**：P0-P3，基于业务影响 × 失败概率。
+- P0：核心不可达、发布阻塞、资金/数据/安全风险
+- P1：重要路径、高频使用、历史高缺陷
+- P2：常规功能、有限影响
+- P3：低频边缘、轻微体验
+
+### Step 6：去重审查
+
+执行 `references/deduplication-rules.md`：
+- 删除步骤、输入、预期完全相同的重复卡片
+- 同类非法输入合并到一张卡片的步骤表里
+- 保留有实质差异的用例
+
+### Step 7：飞书卡片输出顺序
+
+1. ~~文档标题（H1）~~ → **不输出 H1**，由 payload.title 承担
+2. 文档信息（H2）
+3. 待确认项（问题 + 影响 + 临时口径），有原型时附观察与差异清单
+4. 覆盖地图
+5. 用例汇总（总数、优先级、冒烟、阻塞）
+6. 六个分类章节（每章节 H2 标题带条数，内含若干卡片）
+7. 分类统计表
+8. 追踪矩阵
+9. 执行建议
+
+详细模板见 `output-templates/feishu-test-cases.md`。
+
+## 边界值策略
+
+限制明确时覆盖：正常值、最小值、最小-1、最大值、最大+1、空值。
+限制不明确时标记"待确认"，不编造数字。
+
+## 设计方法
+
+等价类 / 边界值 / 判定表 / 状态迁移 / Pairwise / 场景法 / 错误推测。
+
+## Resources
+
+- `references/qa-coverage-checklist.md` — 覆盖完整性检查
+- `references/boundary-edge-case-checklist.md` — 边界值极端情况
+- `references/deduplication-rules.md` — 去重合并规则
+- `references/classification-rules.md` — 六维度分类规则
+- `references/case-writing-rules.md` — 用例编写规则
+- `output-templates/feishu-test-cases.md` — 卡片输出模板
+- `prompts/advanced-test-case-design.md` — 高风险多来源规则
+- `scripts/validate_testcases.py` — 质量校验脚本
+
+## 交付校验
+
+设计与执行共用本目录的 `scripts/qa_expectation.py`。分类工作簿共用 `references/classification-rules.md`。这两份文件在设计技能中维护。
+
+飞书卡片文档保存后运行本技能目录中的 `python3 scripts/validate_testcases.py 文档.md`。六类均保留，无用例时标注 0 条。每张卡片须有优先级、追踪、来源、可执行前置条件和逐步预期。校验异常时修复后重跑。独立复审时衔接 `test-case-review`。需要执行时按相邻 `qa-test-execution/assets/case-schema.json` 交接，复用卡片 ID。自定义表格和 Excel 依各自模板验收。
+
+## 飞书卡片交付自检
+
+- [ ] **正文无 H1 标题**（payload.title 已承担，正文从 ## 开始）
+- [ ] **每个分类 H2 标题带条数**（如 `## 一、功能用例（FN）— 22 条`）
+- [ ] 覆盖地图已输出，六维度分类完整
+- [ ] 卡片格式正确：属性小表 + 步骤预期对照表
+- [ ] 无"符合预期"/"系统正常"/"正常显示"
+- [ ] 去重审查已执行
+- [ ] 同类非法输入已合并
+- [ ] 高风险路径有正向 + 异常 + 边界
+- [ ] 追踪矩阵 ID 与卡片一致
+- [ ] 优先级基于实际风险

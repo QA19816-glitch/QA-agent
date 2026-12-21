@@ -13,12 +13,13 @@
 - 风险热点：
 - 优先级逻辑：
 - 采用的测试设计方法：
+- 分析闸门结论：
 
 ## 测试用例
 
-| Case ID | Title | Priority | Trace | Type | Preconditions | Test data | Steps | Expected result | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-MODULE-001 | {单一目的} | P0 | REQ-01; RISK-01 | 正向 | {可复现条件} | {确定数据} | 1. {动作}<br>2. {动作} | 1. {可判定结果}<br>2. {最终结果} | {环境、清理、自动化候选} |
+| Case ID | Title | Priority | Trace | Type | Test level | Risk | Test purpose | Preconditions | Test data | Steps | Expected result | Cleanup/evidence | Automation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-MODULE-001 | {动词 + 对象 + 结果} | P0 | REQ-01; RISK-01 | 正向 | API | High | {单一目的} | {可复现条件} | {确定数据} | 1. {动作}<br>2. {动作} | 1. {可判定结果}<br>2. {最终结果} | {清理和证据} | Yes |
 
 ## 追踪矩阵
 

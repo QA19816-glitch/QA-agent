@@ -9,6 +9,8 @@ File defects only in PM项目管理平台. This skill is API-only: do not open t
 
 ## One-Time Setup
 
+Set `PM_BASE_URL` to your deployment origin in your private environment. Check the workspace, project and requirement mapping before using the submitter.
+
 The fast-path rules below are self-contained. Read [references/field-rules.md](references/field-rules.md) only when requirement ownership, severity, priority, or evidence handling is genuinely ambiguous.
 
 On macOS, save each user's own API token in Keychain:
@@ -75,14 +77,14 @@ The submitter performs one exact-title duplicate check, creates once, waits brie
 3. Do not open a browser, inspect login state, call MCP, probe endpoints manually, or repeat verification outside the submitter.
 4. Do not submit twice. A persistence failure is an error requiring investigation, not permission to retry automatically.
 5. For `随机提一个` or `随便提一个`, use an already known, verified, not-yet-submitted real issue from the current task context. Never search the filesystem, browser, or application merely to manufacture a speed-test candidate. If none is already available, immediately ask for title, steps, actual result, and expected result.
-6. Enter real line breaks in reproduction text. Numbered steps must be vertical, with every item (`1.`、`2.`、`3.`、`4.` etc.) on its own line; never place multiple numbered steps on one line. Never save visible `\n` literals.
-7. Keep `reproduction_steps` limited to the `[步骤]` section and its numbered steps. Store the actual result and expected result only in `actual_result` and `expected_result`; never duplicate either result inside the reproduction text.
-8. When `actual_result` or `expected_result` contains multiple information points, number them and put each item on its own line. Never place multiple numbered result items on one line.
+6. Store `reproduction_steps` as TipTap JSON rich text, never as plain text or HTML. It must contain `[步骤]`, `[实际结果]`, and `[预期结果]` as separate paragraphs in that order.
+7. Every numbered step and every numbered result item must occupy its own TipTap paragraph. Never put two numbered items in one paragraph, never save visible `\n` literals, and never rely on plain-text newlines because the PM detail page collapses them horizontally.
+8. The complete observed and expected details must live in the vertical TipTap paragraphs inside `reproduction_steps`. Because the PM UI collapses multiple lines in the independent `actual_result` and `expected_result` fields, never store multiple numbered items there. For multi-item sections, store only a single reference sentence pointing reviewers to the vertical details above; a one-item section may keep its single line.
 9. Return the BUG number, detail URL, total duration, creation duration, verification duration, persistence status, and `input_mode` from the command JSON.
 
 ## Evidence Mode
 
-When `screenshot_path` is supplied, the API uploads the image after resolving the requirement, adds the returned material URL to the BUG, and embeds it under `证据截图` in the reproduction text. Do not continue without required evidence if upload fails.
+When `screenshot_path` is supplied, the API uploads the image after resolving the requirement, adds the returned material URL to the BUG, and embeds it as a TipTap image node under a separate `证据截图` paragraph. Do not continue without required evidence if upload fails.
 
 ## Configuration
 

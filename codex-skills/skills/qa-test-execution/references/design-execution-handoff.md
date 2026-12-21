@@ -10,7 +10,7 @@ Do not treat a list of test points as execution-ready cases.
 
 For `requirements`, invoke `qa-test-case-design` and require two outputs:
 
-1. A human-reviewable test-case document in the preferred Feishu format.
+1. A human-reviewable test-case document using the requested template or the default Feishu cards.
 2. A structured JSON handoff matching `assets/case-schema.json`.
 
 The design skill owns coverage methods, risk priority, traceability, wording, and document structure. This execution skill owns normalization, safety classification, durable state, execution, defects, and reporting.
@@ -28,15 +28,15 @@ Top-level fields:
 
 Case fields:
 
-- Required: `case_id`, `name`, `steps`, `expected`, `priority`, `executor`.
-- Recommended: `module`, `preconditions`, `trace`, `tags`, `safety`, `safety_reason`.
+- Required: `case_id`, `name`, `steps`, `expected`, `priority`, `executor`, `safety`.
+- Recommended: `module`, `preconditions`, `trace`, `tags`. Require a nonblank `safety_reason` for blocked and approval-required cases. Classify missing or uncertain safety as blocked with a reason before initialization. Manual cases cannot be auto.
 
 ## Quality Gate
 
 Reject the handoff before execution when:
 
 - IDs are missing or duplicated.
-- Steps or expectations are empty.
+- Steps or expectations are empty or their lengths differ. Pair each action with its observable result.
 - Expected results are vague or not observable.
 - Priority is outside P0-P3.
 - Executor or safety classification is invalid.

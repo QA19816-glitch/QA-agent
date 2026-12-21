@@ -16,9 +16,9 @@ Read this reference before creating or editing a PM BUG.
 | `operating_system` | Actual environment evidence only |
 | `browser` | Actual environment evidence only |
 | `assignee_user_id` | `null` unless explicitly provided |
-| `reproduction_steps` | Concise rich text containing only `[步骤]` and vertically numbered steps; never duplicate actual or expected results here; embed uploaded image evidence inline below `证据截图` |
-| `actual_result` | Observed result stored only in this independent field; never duplicate it inside `reproduction_steps`; when there are multiple points, number them and put each item on its own line |
-| `expected_result` | Expected behavior stored only in this independent field; never duplicate it inside `reproduction_steps`; when there are multiple points, number them and put each item on its own line |
+| `reproduction_steps` | TipTap JSON rich text containing `[步骤]`, `[实际结果]`, and `[预期结果]`; each heading and numbered item must be its own paragraph; embed uploaded image evidence as image nodes below `证据截图` |
+| `actual_result` | Never store multiple numbered items here because the PM UI collapses them horizontally. Keep a single observed line, or for multi-item details store `详见上方“复现步骤”中的[实际结果]竖列明细。`; keep the complete details as vertical TipTap paragraphs in `reproduction_steps` |
+| `expected_result` | Never store multiple numbered items here because the PM UI collapses them horizontally. Keep a single expected line, or for multi-item details store `详见上方“复现步骤”中的[预期结果]竖列明细。`; keep the complete details as vertical TipTap paragraphs in `reproduction_steps` |
 | `reproduction_materials` | Platform-returned material URLs only; image materials must also render inline in `reproduction_steps`, never as download-only evidence |
 
 ## Requirement Association
@@ -75,12 +75,19 @@ Do not mechanically bind the two dimensions. Valid combinations can include `p0 
 [步骤]
 1. <minimum deterministic step>
 2. <trigger>
+
+[实际结果]
+1. <observed result>
+
+[预期结果]
+1. <expected behavior>
 ```
 
-Store the observed result in `actual_result` and the expected behavior in
-`expected_result`. Do not repeat either value in the reproduction text.
-For multiple result points, use vertical numbered lines such as `1. ...`,
-`2. ...`; never place several numbered points on the same line.
+Serialize this template as TipTap JSON. Every heading and numbered item must be
+an independent paragraph. The PM detail page collapses plain-text line breaks in
+the independent result fields. Therefore, never put multiple numbered items in
+`actual_result` or `expected_result`; for multi-item sections, use one reference
+sentence there and keep the complete vertical detail only in `reproduction_steps`.
 
 When a screenshot is available, upload it only after selecting the requirement,
 then embed the platform-returned image URL below a `证据截图` heading in the

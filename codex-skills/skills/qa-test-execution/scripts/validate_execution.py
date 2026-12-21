@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from qa_run_state import source_cases, validate_history
 import json
 import re
 import sys
@@ -64,6 +65,10 @@ def validate(run_dir: Path, allow_incomplete: bool) -> list[str]:
     if missing:
         errors.append(f"manifest 缺少字段：{', '.join(missing)}")
 
+    try:
+        cases = source_cases(run_dir)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return [f"批次源文件校验失败 {exc}"]
     case_ids = manifest.get("case_ids", [])
     if not isinstance(case_ids, list) or len(case_ids) != len(set(case_ids)):
         errors.append("manifest.case_ids 无效或重复")
@@ -101,6 +106,10 @@ def validate(run_dir: Path, allow_incomplete: bool) -> list[str]:
             errors.append(f"{event.get('case_id')} {event.get('status')} 缺少 reason")
         scan_sensitive(event, f"results[{number}]", errors)
 
+    try:
+        validate_history(cases,events)
+    except ValueError as exc:
+        return errors+[str(exc)]
     latest: dict[str, dict[str, Any]] = {}
     terminal_counts: dict[str, int] = {}
     for event in events:

@@ -12,15 +12,35 @@ if [[ ! -d "${SOURCE_DIR}" ]]; then
   exit 1
 fi
 
-mkdir -p "${TARGET_SKILLS_DIR}"
+skills=()
+if [[ $# -eq 0 ]]; then
+  for skill_dir in "${SOURCE_DIR}"/*; do
+    [[ -d "$skill_dir" ]] || continue
+    skills+=("$(basename "$skill_dir")")
+  done
+elif [[ $# -eq 1 && "$1" == "--qa-v5.1" ]]; then
+  while IFS= read -r name; do
+    [[ -n "$name" ]] && skills+=("$name")
+  done < "${BUNDLE_DIR}/qa-v5.1.txt"
+else
+  echo "Usage: bash codex-skills/scripts/install.sh [--qa-v5.1]" >&2
+  exit 2
+fi
 
-count=0
-for skill_dir in "${SOURCE_DIR}"/*; do
-  [[ -d "${skill_dir}" ]] || continue
-  skill_name="$(basename "${skill_dir}")"
-  rm -rf "${TARGET_SKILLS_DIR:?}/${skill_name}"
-  cp -R "${skill_dir}" "${TARGET_SKILLS_DIR}/"
-  count=$((count + 1))
+# Check all sources before replacing any installation.
+for name in "${skills[@]}"; do
+  if [[ ! "$name" =~ ^[a-z0-9][a-z0-9-]*$ || ! -f "$SOURCE_DIR/$name/SKILL.md" ]]; then
+    echo "Invalid skill directory: $name" >&2
+    exit 1
+  fi
 done
-
-echo "Installed ${count} Codex skills into ${TARGET_SKILLS_DIR}"
+mkdir -p "$TARGET_SKILLS_DIR"
+if [[ "$SOURCE_DIR" -ef "$TARGET_SKILLS_DIR" ]]; then
+  echo "Choose a CODEX_HOME outside the source bundle." >&2
+  exit 1
+fi
+for name in "${skills[@]}"; do
+  rm -rf "${TARGET_SKILLS_DIR:?}/${name}"
+  cp -RP "$SOURCE_DIR/$name" "$TARGET_SKILLS_DIR/"
+done
+echo "Installed ${#skills[@]} Codex skills into ${TARGET_SKILLS_DIR}"

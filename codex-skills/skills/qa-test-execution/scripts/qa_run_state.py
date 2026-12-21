@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+from qa_expectation import vague
 import json
 import os
 import re
@@ -56,25 +57,37 @@ def validate_cases(data: Any) -> list[dict[str, Any]]:
     for index, case in enumerate(cases, 1):
         if not isinstance(case, dict):
             raise ValueError(f"case #{index} must be an object")
-        missing = [key for key in required if not case.get(key)]
+        missing = [key for key in required if not case.get(key) or isinstance(case[key], str) and not case[key].strip()]
         if missing:
             raise ValueError(f"case #{index} missing fields: {', '.join(missing)}")
-        case_id = str(case["case_id"])
+        if any(not isinstance(case[key], str) for key in ("case_id", "name", "priority", "executor")):
+            raise ValueError(f"case #{index}: invalid scalar field")
+        case_id = case["case_id"]
+        if case_id != case_id.strip():
+            raise ValueError("case_id must not have surrounding spaces")
         if case_id in seen:
             raise ValueError(f"duplicate case_id: {case_id}")
         seen.add(case_id)
-        if not isinstance(case["steps"], list) or not all(str(x).strip() for x in case["steps"]):
+        if not isinstance(case["steps"], list) or not all(isinstance(x, str) and x.strip() for x in case["steps"]):
             raise ValueError(f"{case_id}: steps must be a non-empty string array")
-        if not isinstance(case["expected"], list) or not all(str(x).strip() for x in case["expected"]):
+        if not isinstance(case["expected"], list) or not all(isinstance(x, str) and x.strip() for x in case["expected"]):
             raise ValueError(f"{case_id}: expected must be a non-empty string array")
+        if len(case["steps"]) != len(case["expected"]):
+            raise ValueError(f"{case_id}: provide one observable result per step")
         if case["priority"] not in PRIORITIES:
             raise ValueError(f"{case_id}: priority must be P0-P3")
         if case["executor"] not in EXECUTORS:
             raise ValueError(f"{case_id}: executor must be web, api, or manual")
-        safety = case.get("safety", "auto")
+        safety = case.get("safety")
+        if not isinstance(safety, str):
+            raise ValueError(f"{case_id}: classify safety before execution")
+        if safety == "auto" and case["executor"] == "manual":
+            raise ValueError(f"{case_id}: manual cannot run automatically")
+        if safety != "blocked" and any(vague(x) for x in case["expected"]):
+            raise ValueError(f"{case_id}: expected result is not observable")
         if safety not in SAFETY_LEVELS:
             raise ValueError(f"{case_id}: safety must be auto, approval_required, or blocked")
-        if safety in {"approval_required", "blocked"} and not str(case.get("safety_reason", "")).strip():
+        if safety in {"approval_required", "blocked"} and (not isinstance(case.get("safety_reason"), str) or not case["safety_reason"].strip()):
             raise ValueError(f"{case_id}: {safety} requires safety_reason")
     return cases
 
@@ -84,9 +97,11 @@ def fingerprint(
     environment: str,
     input_kind: str,
     requirement_fingerprint: str,
+    scope: str | None = None,
 ) -> str:
     return canonical_hash(
         {
+            **({"scope": scope} if scope is not None else {}),
             "source": data,
             "environment": environment,
             "input_kind": input_kind,
@@ -110,7 +125,30 @@ def load_events(run_dir: Path) -> list[dict[str, Any]]:
         if not isinstance(event, dict):
             raise ValueError(f"invalid results.jsonl line {number}: expected object")
         events.append(event)
+    validate_history(source_cases(run_dir),events)
     return events
+
+
+def validate_history(cases,events):
+    by_id = {c["case_id"]: c for c in cases}
+    finished = set()
+    for event in events:
+        cid = event.get("case_id")
+        status = event.get("status")
+        if not isinstance(cid,str) or cid not in by_id or not isinstance(status,str) or status not in STATUSES:
+            raise ValueError("unknown case or invalid result status")
+        if cid in finished:
+            raise ValueError(f"{cid}: event after terminal result")
+        case = by_id[cid]
+        if case["safety"] == "blocked" and status not in {"Blocked", "Skipped"}:
+            raise ValueError(f"{cid}: blocked case cannot have execution results")
+        if event.get("executor",case["executor"]) != case["executor"]:
+            raise ValueError(f"{cid}: executor mismatch")
+        if status in TERMINAL:
+            finished.add(cid)
+            key = "actual" if status in {"Pass","Fail"} else "reason"
+            if not isinstance(event.get(key),str) or not event[key].strip():
+                raise ValueError(f"{cid}: missing {key}")
 
 
 def latest_events(events: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -140,16 +178,37 @@ def find_run(output_root: Path, digest: str) -> Path | None:
     return None
 
 
+def scoped_cases(cases, scope):
+    """Only explicit smoke tags select cases for a smoke-only run."""
+    if scope.strip().casefold() not in {"smoke", "冒烟"}:
+        return cases
+    selected = []
+    for case in cases:
+        tags = case.get("tags", [])
+        if not isinstance(tags, list) or not all(isinstance(tag, str) for tag in tags):
+            raise ValueError(f"{case['case_id']}: tags must be a string array")
+        if any(tag.strip().casefold() in {"smoke", "冒烟"} for tag in tags):
+            selected.append(case)
+    if not selected:
+        raise ValueError("No explicit smoke tags. Confirm the smoke IDs and tag the working copy.")
+    return selected
+
+
 def cmd_init(args: argparse.Namespace) -> int:
     source = args.source.resolve()
     data = read_json(source)
-    cases = validate_cases(data)
+    cases = scoped_cases(validate_cases(data), args.scope)
     requirement_fingerprint = args.requirement_fingerprint or data.get("requirement_fingerprint", "")
     if requirement_fingerprint and not re.fullmatch(r"[a-fA-F0-9]{64}", requirement_fingerprint):
         raise ValueError("requirement fingerprint must be a 64-character SHA-256")
-    digest = fingerprint(data, args.environment, args.input_kind, requirement_fingerprint)
+    digest = fingerprint(data, args.environment, args.input_kind, requirement_fingerprint, args.scope)
     root = args.output_root.resolve()
     existing = find_run(root, digest)
+    if existing and not args.new_run:
+        try:
+            source_cases(existing)
+        except (OSError, ValueError):
+            existing = None
     if existing and not args.new_run:
         print(json.dumps({"run_dir": str(existing), "resumed": True, "fingerprint": digest}, ensure_ascii=False))
         return 0
@@ -163,7 +222,7 @@ def cmd_init(args: argparse.Namespace) -> int:
     (run_dir / "evidence").mkdir(parents=True)
     (run_dir / "results.jsonl").touch()
     manifest = {
-        "schema_version": 2,
+        "schema_version": 3,
         "run_id": run_dir.name,
         "input_kind": args.input_kind,
         "source_path": str(source),
@@ -187,7 +246,16 @@ def cmd_init(args: argparse.Namespace) -> int:
 
 def source_cases(run_dir: Path) -> list[dict[str, Any]]:
     manifest = read_json(run_dir / "manifest.json")
-    return validate_cases(read_json(Path(manifest["source_path"])))
+    data = read_json(Path(manifest["source_path"]))
+    digest = fingerprint(data, manifest["environment"], manifest.get("input_kind", "cases"),
+                         manifest.get("requirement_fingerprint", ""),
+                         manifest["scope"] if manifest.get("schema_version", 2) >= 3 else None)
+    if digest != manifest.get("fingerprint"):
+        raise ValueError("Source changed. Restore the original input or initialize a new run.")
+    cases = scoped_cases(validate_cases(data), manifest.get("scope", "all"))
+    if [c["case_id"] for c in cases] != manifest.get("case_ids"):
+        raise ValueError("Source and manifest case IDs disagree")
+    return cases
 
 
 def cmd_pending(args: argparse.Namespace) -> int:
@@ -196,7 +264,7 @@ def cmd_pending(args: argparse.Namespace) -> int:
     latest = latest_events(load_events(run_dir))
     pending = [case for case in cases if args.rerun or latest.get(case["case_id"], {}).get("status") not in TERMINAL]
     if args.only_auto:
-        pending = [case for case in pending if case.get("safety", "auto") == "auto"]
+        pending = [case for case in pending if case.get("safety") == "auto" and case["executor"] in {"web", "api"}]
     pending.sort(key=lambda case: (PRIORITIES[case["priority"]], case["case_id"]))
     print(json.dumps({"cases": pending}, ensure_ascii=False, indent=2))
     return 0
@@ -217,16 +285,23 @@ def reject_sensitive(value: Any, path: str = "event") -> None:
 
 def cmd_record(args: argparse.Namespace) -> int:
     run_dir = args.run_dir.resolve()
-    case_ids = {case["case_id"] for case in source_cases(run_dir)}
+    case_ids = {case["case_id"]:case for case in source_cases(run_dir)}
     if args.case_id not in case_ids:
         raise ValueError(f"unknown case_id: {args.case_id}")
+    case = case_ids[args.case_id]
+    if args.executor and args.executor != case["executor"]:
+        raise ValueError("executor does not match source")
+    if case["safety"] == "blocked" and args.status not in {"Blocked", "Skipped"}:
+        raise ValueError("blocked case requires resolution in a new revision")
+    if args.status == "Fail" and (not args.evidence or not all((run_dir / path).is_file() for path in args.evidence)):
+        raise ValueError("Fail requires an existing evidence file")
     if args.status not in STATUSES:
         raise ValueError(f"invalid status: {args.status}")
-    if args.status == "Fail" and not args.actual:
+    if args.status == "Fail" and not (args.actual or "").strip():
         raise ValueError("Fail requires --actual")
-    if args.status in {"Blocked", "Skipped"} and not args.reason:
+    if args.status in {"Blocked", "Skipped"} and not (args.reason or "").strip():
         raise ValueError(f"{args.status} requires --reason")
-    if args.status == "Pass" and not args.actual:
+    if args.status == "Pass" and not (args.actual or "").strip():
         raise ValueError("Pass requires --actual")
     previous = latest_events(load_events(run_dir)).get(args.case_id)
     if previous and previous.get("status") in TERMINAL:
@@ -304,7 +379,7 @@ def parser() -> argparse.ArgumentParser:
         choices=["full_access", "failed", "not_attempted"],
         default="not_attempted",
     )
-    init.add_argument("--scope", default="all")
+    init.add_argument("--scope", default="all", help="smoke or 冒烟 filters by tag. Other scope labels require a preselected source.")
     init.add_argument("--output-root", type=Path, default=Path(".qa-runs"))
     init.add_argument("--new-run", action="store_true")
     init.set_defaults(func=cmd_init)

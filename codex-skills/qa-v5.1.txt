@@ -1,0 +1,15 @@
+agent-browser
+api-testing
+core
+playwright-cli
+pm
+qa-quality-metrics
+qa-test-case-design
+qa-test-case-xlsx-senshanshan
+qa-test-estimation
+qa-test-execution
+quality-postmortem
+regression-testing
+release-readiness
+test-case-review
+test-strategy
